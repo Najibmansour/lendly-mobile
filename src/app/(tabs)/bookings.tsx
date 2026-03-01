@@ -2,9 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { ActivityIndicator, FlatList, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { getBookings } from '../../src/api/bookings';
-import { BookingCard } from '../../src/components/domain/BookingCard';
-import { useAuth } from '../../src/hooks/useAuth';
+import { getBookings } from '../../api/bookings';
+import { BookingCard } from '../../components/domain/BookingCard';
+import { useAuth } from '../../hooks/useAuth';
 import { cn } from '../../theme/cn';
 
 export default function BookingsScreen() {

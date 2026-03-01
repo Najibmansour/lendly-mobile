@@ -6,9 +6,9 @@ import { Controller, useForm } from 'react-hook-form';
 import { Alert, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as z from 'zod';
-import { createListing } from '../../src/api/listings';
-import { Button } from '../../src/components/ui/button';
-import { Input } from '../../src/components/ui/input';
+import { createListing } from '../../api/listings';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
 
 const createListingSchema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters'),

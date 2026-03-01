@@ -3,10 +3,10 @@ import { format, parseISO } from 'date-fns';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
-import { acceptBooking, cancelBooking, declineBooking, getBooking } from '../../src/api/bookings';
-import { Button } from '../../src/components/ui/button';
-import { Card, CardContent } from '../../src/components/ui/card';
-import { useAuth } from '../../src/hooks/useAuth';
+import { acceptBooking, cancelBooking, declineBooking, getBooking } from '../../api/bookings';
+import { Button } from '../../components/ui/button';
+import { Card, CardContent } from '../../components/ui/card';
+import { useAuth } from '../../hooks/useAuth';
 
 export default function BookingDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

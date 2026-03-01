@@ -5,10 +5,10 @@ import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Alert, ScrollView, View } from 'react-native';
 import * as z from 'zod';
-import { apiClient } from '../../src/api/client'; // Need a dedicated updateUser endpoint in api/users.ts
-import { Button } from '../../src/components/ui/button';
-import { Input } from '../../src/components/ui/input';
-import { useAuth } from '../../src/hooks/useAuth';
+import { apiClient } from '../../api/client'; // Need a dedicated updateUser endpoint in api/users.ts
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { useAuth } from '../../hooks/useAuth';
 
 const editProfileSchema = z.object({
   firstName: z.string().min(2, 'First name is required'),
@@ -62,7 +62,7 @@ export default function EditProfileScreen() {
         <Controller
             control={control}
             name="firstName"
-            render={({ field: { onChange, onBlur, value } }) => (
+            render={({ field: { onChange, onBlur, value } }: { field: any }) => (
             <Input
                 label="First Name"
                 onBlur={onBlur}
@@ -75,7 +75,7 @@ export default function EditProfileScreen() {
         <Controller
             control={control}
             name="lastName"
-            render={({ field: { onChange, onBlur, value } }) => (
+            render={({ field: { onChange, onBlur, value } }: { field: any }) => (
             <Input
                 label="Last Name"
                 onBlur={onBlur}

@@ -2,10 +2,10 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { getListings } from '../../src/api/listings';
-import { ListingCard } from '../../src/components/domain/ListingCard';
-import { Input } from '../../src/components/ui/input';
-import { useDebounce } from '../../src/hooks/useDebounce';
+import { getListings } from '../../api/listings';
+import { ListingCard } from '../../components/domain/ListingCard';
+import { Input } from '../../components/ui/input';
+import { useDebounce } from '../../hooks/useDebounce';
 
 export default function HomeScreen() {
   const [search, setSearch] = useState('');
@@ -22,14 +22,14 @@ export default function HomeScreen() {
     refetch,
   } = useInfiniteQuery({
     queryKey: ['listings', debouncedSearch],
-    queryFn: ({ pageParam = 1 }) =>
+    queryFn: ({ pageParam = 1 }: { pageParam?: number }) =>
       getListings({
         search: debouncedSearch,
         page: pageParam,
         limit: 10,
         sort: 'newest', // Default sort
       }),
-    getNextPageParam: (lastPage) => {
+    getNextPageParam: (lastPage: any) => {
       if (lastPage.meta.page < lastPage.meta.lastPage) {
         return lastPage.meta.page + 1;
       }
@@ -38,7 +38,7 @@ export default function HomeScreen() {
     initialPageParam: 1,
   });
 
-  const listings = data?.pages.flatMap((page) => page.data) || [];
+  const listings = data?.pages.flatMap((page: any) => page.data) || [];
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>

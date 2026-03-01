@@ -4,10 +4,10 @@ import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Alert, ScrollView, Text, View } from 'react-native';
 import * as z from 'zod';
-import { Button } from '../../src/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../src/components/ui/card';
-import { Input } from '../../src/components/ui/input';
-import { useAuth } from '../../src/hooks/useAuth';
+import { Button } from '../../components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../components/ui/card';
+import { Input } from '../../components/ui/input';
+import { useAuth } from '../../hooks/useAuth';
 
 const registerSchema = z.object({
   firstName: z.string().min(2, 'First name is required'),

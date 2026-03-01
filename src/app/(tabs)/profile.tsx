@@ -3,8 +3,8 @@ import { List, LogOut, Settings, User } from 'lucide-react-native';
 import React from 'react';
 import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button } from '../../src/components/ui/button';
-import { useAuth } from '../../src/hooks/useAuth';
+import { Button } from '../../components/ui/button';
+import { useAuth } from '../../hooks/useAuth';
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuth();

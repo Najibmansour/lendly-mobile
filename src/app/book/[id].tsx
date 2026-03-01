@@ -5,11 +5,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
 import { Calendar, DateData } from 'react-native-calendars';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { createBooking } from '../../src/api/bookings';
-import { getListing } from '../../src/api/listings';
-import { createQuote } from '../../src/api/quotes';
-import { Button } from '../../src/components/ui/button';
-import { Card, CardContent, CardTitle } from '../../src/components/ui/card';
+import { createBooking } from '../../api/bookings';
+import { getListing } from '../../api/listings';
+import { createQuote } from '../../api/quotes';
+import { Button } from '../../components/ui/button';
+import { Card, CardContent, CardTitle } from '../../components/ui/card';
 
 export default function BookListingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
