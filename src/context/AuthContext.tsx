@@ -1,9 +1,9 @@
-import { useRouter, useSegments } from 'expo-router'; // Assuming expo-router structure
-import * as SecureStore from 'expo-secure-store';
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import * as authApi from '../api/auth';
-import { setAuthToken } from '../api/client';
-import { LoginDto, RegisterDto, User } from '../types/api';
+import { useRouter, useSegments } from "expo-router"; // Assuming expo-router structure
+import * as SecureStore from "expo-secure-store";
+import React, { createContext, useContext, useEffect, useState } from "react";
+import * as authApi from "../api/auth";
+import { setAuthToken } from "../api/client";
+import { LoginDto, RegisterDto, User } from "../types/api";
 
 interface AuthContextType {
   user: User | null;
@@ -34,7 +34,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const token = await SecureStore.getItemAsync('accessToken');
+        const token = await SecureStore.getItemAsync("accessToken");
         if (token) {
           setAuthToken(token);
           // Verify token and get user data
@@ -42,13 +42,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const userData = await authApi.getMe();
             setUser(userData);
           } catch (error) {
-            console.error('Failed to fetch user', error);
+            console.error("Failed to fetch user", error);
             // If fetching user fails (e.g. invalid token), clear session
             await signOut();
           }
         }
       } catch (e) {
-        console.error('Failed to load token', e);
+        console.error("Failed to load token", e);
       } finally {
         setIsLoading(false);
       }
@@ -61,30 +61,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (isLoading) return;
 
-    const inAuthGroup = segments[0] === '(auth)';
+    const inAuthGroup = segments[0] === "(auth)";
 
     if (!user && !inAuthGroup) {
       // Redirect to login if not authenticated and trying to access protected route
-      // Using replace to avoid back button loop
-      router.replace('/(auth)/login');
-    } else if (user && inAuthGroup) {
-      // Redirect to home if authenticated and trying to access auth screens
-      router.replace('/(tabs)/home');
+      router.push("/(auth)/login");
     }
+    // Navigation after sign in/up is handled in the respective components
   }, [user, segments, isLoading]);
 
   const signIn = async (data: LoginDto) => {
     setIsLoading(true);
     try {
       const response = await authApi.login(data);
-      await SecureStore.setItemAsync('accessToken', response.accessToken);
+      // Save tokens first
+      await SecureStore.setItemAsync("accessToken", response.accessToken);
       if (response.refreshToken) {
-        await SecureStore.setItemAsync('refreshToken', response.refreshToken);
+        await SecureStore.setItemAsync("refreshToken", response.refreshToken);
       }
       setAuthToken(response.accessToken);
-      setUser(response.user);
+      // Fetch user data using the new token
+      const userData = await authApi.getMe();
+      setUser(userData);
     } catch (error) {
-        throw error;
+      throw error;
     } finally {
       setIsLoading(false);
     }
@@ -94,14 +94,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsLoading(true);
     try {
       const response = await authApi.register(data);
-      await SecureStore.setItemAsync('accessToken', response.accessToken);
+      // Save tokens first
+      await SecureStore.setItemAsync("accessToken", response.accessToken);
       if (response.refreshToken) {
-        await SecureStore.setItemAsync('refreshToken', response.refreshToken);
+        await SecureStore.setItemAsync("refreshToken", response.refreshToken);
       }
       setAuthToken(response.accessToken);
-      setUser(response.user);
+      // Fetch user data using the new token
+      const userData = await authApi.getMe();
+      setUser(userData);
     } catch (error) {
-        throw error;
+      throw error;
     } finally {
       setIsLoading(false);
     }
@@ -109,12 +112,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = async () => {
     try {
-        await authApi.logout(); 
+      await authApi.logout();
     } catch (e) {
-        // Ignore logout errors (e.g. token already invalid)
+      // Ignore logout errors (e.g. token already invalid)
     }
-    await SecureStore.deleteItemAsync('accessToken');
-    await SecureStore.deleteItemAsync('refreshToken');
+    await SecureStore.deleteItemAsync("accessToken");
+    await SecureStore.deleteItemAsync("refreshToken");
     setAuthToken(null);
     setUser(null);
   };

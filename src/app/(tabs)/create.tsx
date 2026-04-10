@@ -13,10 +13,12 @@ import { Input } from '../../components/ui/input';
 const createListingSchema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters'),
   description: z.string().min(20, 'Description must be at least 20 characters'),
-  pricePerDay: z.coerce.number().min(1, 'Price must be at least 1'),
   category: z.string().min(2, 'Category is required'),
   city: z.string().min(2, 'City is required'),
-  imageUrl: z.string().url('Must be a valid URL'), // For simplicity, single image URL
+  imageUrl: z.preprocess((value) => (value === '' ? undefined : value), z.string().url('Must be a valid URL').optional()),
+  hourlyRate: z.preprocess((value) => (value === '' ? undefined : Number(value)), z.number().min(0.01, 'Hourly rate must be at least 0.01').optional()),
+  dailyRate: z.preprocess((value) => (value === '' ? undefined : Number(value)), z.number().min(0.01, 'Daily rate must be at least 0.01').optional()),
+  weeklyRate: z.preprocess((value) => (value === '' ? undefined : Number(value)), z.number().min(0.01, 'Weekly rate must be at least 0.01').optional()),
 });
 
 type CreateListingFormData = z.infer<typeof createListingSchema>;
@@ -30,10 +32,12 @@ export default function CreateListingScreen() {
     defaultValues: {
       title: '',
       description: '',
-      pricePerDay: 0,
       category: '',
       city: '',
-      imageUrl: '',
+      imageUrl: undefined,
+      hourlyRate: undefined,
+      dailyRate: undefined,
+      weeklyRate: undefined,
     },
   });
 
@@ -53,8 +57,7 @@ export default function CreateListingScreen() {
   const onSubmit = (data: CreateListingFormData) => {
     mutate({
         ...data,
-        images: [data.imageUrl], // Map single url to array
-        pricePerDay: Number(data.pricePerDay)
+        imageUrl: data.imageUrl || undefined,
     });
   };
 
@@ -102,16 +105,52 @@ export default function CreateListingScreen() {
                 <View className="flex-1">
                     <Controller
                         control={control}
-                        name="pricePerDay"
+                        name="hourlyRate"
                         render={({ field: { onChange, onBlur, value } }) => (
                         <Input
-                            label="Price / Day"
+                            label="Hourly Rate"
+                            placeholder="10"
+                            keyboardType="numeric"
+                            onBlur={onBlur}
+                            onChangeText={onChange}
+                            value={value != null ? String(value) : ''}
+                            error={errors.hourlyRate?.message}
+                        />
+                        )}
+                    />
+                </View>
+                <View className="flex-1">
+                    <Controller
+                        control={control}
+                        name="dailyRate"
+                        render={({ field: { onChange, onBlur, value } }) => (
+                        <Input
+                            label="Daily Rate"
                             placeholder="50"
                             keyboardType="numeric"
                             onBlur={onBlur}
                             onChangeText={onChange}
-                            value={String(value || '')}
-                            error={errors.pricePerDay?.message}
+                            value={value != null ? String(value) : ''}
+                            error={errors.dailyRate?.message}
+                        />
+                        )}
+                    />
+                </View>
+            </View>
+            <View className="flex-row space-x-2">
+                <View className="flex-1">
+                    <Controller
+                        control={control}
+                        name="weeklyRate"
+                        render={({ field: { onChange, onBlur, value } }) => (
+                        <Input
+                            label="Weekly Rate"
+                            placeholder="280"
+                            keyboardType="numeric"
+                            onBlur={onBlur}
+                            onChangeText={onChange}
+                            value={value != null ? String(value) : ''}
+                            error={errors.weeklyRate?.message}
                         />
                         )}
                     />
@@ -158,7 +197,7 @@ export default function CreateListingScreen() {
                     placeholder="https://example.com/image.jpg"
                     onBlur={onBlur}
                     onChangeText={onChange}
-                    value={value}
+                    value={value ?? ''}
                     error={errors.imageUrl?.message}
                 />
                 )}

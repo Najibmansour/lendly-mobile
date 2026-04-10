@@ -1,7 +1,7 @@
-import { Quote, QuoteDto } from '../types/api';
-import { apiClient } from './client';
+import { CreateQuoteDto, Quote } from "../types/api";
+import { apiClient } from "./client";
 
-export const createQuote = async (data: QuoteDto): Promise<Quote> => {
-  const response = await apiClient.post<Quote>('/quotes', data);
+export const createQuote = async (data: CreateQuoteDto): Promise<Quote> => {
+  const response = await apiClient.post<Quote>("/quotes", data);
   return response.data;
 };

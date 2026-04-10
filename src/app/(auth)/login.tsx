@@ -1,13 +1,19 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, useRouter } from 'expo-router';
-import React from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import { Alert, Text, View } from 'react-native';
-import * as z from 'zod';
-import { Button } from '../../components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../components/ui/card';
-import { Input } from '../../components/ui/input';
-import { useAuth } from '../../hooks/useAuth';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Link, useRouter } from "expo-router";
+import { Controller, useForm } from "react-hook-form";
+import { Alert, Text, View } from "react-native";
+import * as z from "zod";
+import { Button } from "../../components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "../../components/ui/card";
+import { Input } from "../../components/ui/input";
+import { useAuth } from "../../hooks/useAuth";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -19,21 +25,30 @@ type LoginFormData = z.infer<typeof loginSchema>;
 export default function LoginScreen() {
   const { signIn, isLoading } = useAuth();
   const router = useRouter();
-  
-  const { control, handleSubmit, formState: { errors } } = useForm<LoginFormData>({
+
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: '',
-      password: '',
+      email: "",
+      password: "",
     },
   });
 
   const onSubmit = async (data: LoginFormData) => {
     try {
       await signIn(data);
-      // Navigation is handled in AuthContext effect, but we can double check or show success
+      // Navigate to home after successful sign in
+      router.push("/(tabs)/home");
     } catch (error: any) {
-      Alert.alert('Login Failed', error.response?.data?.message || 'Something went wrong');
+      debugger;
+      Alert.alert(
+        "Login Failed",
+        error.response?.data?.message || "Something went wrong",
+      );
     }
   };
 
@@ -42,7 +57,9 @@ export default function LoginScreen() {
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Welcome back</CardTitle>
-          <CardDescription>Enter your credentials to access your account</CardDescription>
+          <CardDescription>
+            Enter your credentials to access your account
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <Controller
@@ -78,17 +95,21 @@ export default function LoginScreen() {
           />
         </CardContent>
         <CardFooter className="flex-col space-y-2">
-          <Button 
-            className="w-full" 
+          <Button
+            className="w-full"
             onPress={handleSubmit(onSubmit)}
             disabled={isLoading}
           >
-            {isLoading ? 'Signing in...' : 'Sign In'}
+            {isLoading ? "Signing in..." : "Sign In"}
           </Button>
           <View className="flex-row justify-center space-x-1">
-            <Text className="text-sm text-muted-foreground">Don't have an account?</Text>
+            <Text className="text-sm text-muted-foreground">
+              Don't have an account?
+            </Text>
             <Link href="/(auth)/register" asChild>
-                <Text className="text-sm font-medium text-primary underline">Sign up</Text>
+              <Text className="text-sm font-medium text-primary underline">
+                Sign up
+              </Text>
             </Link>
           </View>
         </CardFooter>

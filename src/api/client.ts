@@ -1,20 +1,26 @@
-import axios from 'axios';
-import * as SecureStore from 'expo-secure-store';
+import axios from "axios";
+import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || 'http://localhost:3000/v1';
+const localHost =
+  Platform.OS === "android"
+    ? "http://192.168.1.4:3000"
+    : "http://localhost:3000";
+
+const BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || `${localHost}/v1`;
 
 export const apiClient = axios.create({
   baseURL: BASE_URL,
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
 });
 
 export const setAuthToken = (token: string | null) => {
   if (token) {
-    apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    apiClient.defaults.headers.common["Authorization"] = `Bearer ${token}`;
   } else {
-    delete apiClient.defaults.headers.common['Authorization'];
+    delete apiClient.defaults.headers.common["Authorization"];
   }
 };
 
@@ -40,7 +46,7 @@ apiClient.interceptors.request.use(
     // For specific secure paths, we might want to ensure token is present.
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 apiClient.interceptors.response.use(
@@ -54,7 +60,7 @@ apiClient.interceptors.response.use(
           failedQueue.push({ resolve, reject });
         })
           .then((token) => {
-            originalRequest.headers['Authorization'] = 'Bearer ' + token;
+            originalRequest.headers["Authorization"] = "Bearer " + token;
             return apiClient(originalRequest);
           })
           .catch((err) => {
@@ -66,34 +72,34 @@ apiClient.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const refreshToken = await SecureStore.getItemAsync('refreshToken');
+        const refreshToken = await SecureStore.getItemAsync("refreshToken");
 
         if (!refreshToken) {
-          throw new Error('No refresh token');
+          throw new Error("No refresh token");
         }
 
         // We use a separate instance or fetch to avoid infinite loops if this fails with 401
         const response = await axios.post(`${BASE_URL}/auth/refresh`, {
-          refreshToken
+          refreshToken,
         });
 
         const { accessToken, refreshToken: newRefreshToken } = response.data;
 
-        await SecureStore.setItemAsync('accessToken', accessToken);
-        await SecureStore.setItemAsync('refreshToken', newRefreshToken);
+        await SecureStore.setItemAsync("accessToken", accessToken);
+        await SecureStore.setItemAsync("refreshToken", newRefreshToken);
 
         setAuthToken(accessToken);
 
         processQueue(null, accessToken);
 
-        originalRequest.headers['Authorization'] = 'Bearer ' + accessToken;
+        originalRequest.headers["Authorization"] = "Bearer " + accessToken;
         return apiClient(originalRequest);
       } catch (err) {
         processQueue(err, null);
         // If refresh fails, we should logout using the AuthContext (which we can't import here directly easily due to cycles)
         // Usually we emit an event or let the UI handle the subsequent 401
-        await SecureStore.deleteItemAsync('accessToken');
-        await SecureStore.deleteItemAsync('refreshToken');
+        await SecureStore.deleteItemAsync("accessToken");
+        await SecureStore.deleteItemAsync("refreshToken");
         return Promise.reject(err);
       } finally {
         isRefreshing = false; // Important to reset
@@ -101,5 +107,5 @@ apiClient.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  }
+  },
 );

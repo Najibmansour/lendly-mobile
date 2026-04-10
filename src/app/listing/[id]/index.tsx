@@ -1,10 +1,9 @@
+import { getListing } from '@/src/api/listings';
+import { Button } from '@/src/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Calendar, MapPin, User } from 'lucide-react-native';
-import React from 'react';
 import { ActivityIndicator, Image, ScrollView, Text, View } from 'react-native';
-import { getListing } from '../../src/api/listings';
-import { Button } from '../../src/components/ui/button';
 
 export default function ListingDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

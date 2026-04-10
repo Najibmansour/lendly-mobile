@@ -5,8 +5,8 @@ module.exports = {
   darkMode: "class",
   presets: [require("nativewind/preset")],
   content: [
-    "./app/**/*.{ts,tsx}",
-    "./components/**/*.{ts,tsx}",
+    "./src/app/**/*.{ts,tsx}",
+    "./src/components/**/*.{ts,tsx}",
     "./src/**/*.{ts,tsx}",
   ],
   theme: {

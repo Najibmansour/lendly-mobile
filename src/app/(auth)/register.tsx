@@ -1,19 +1,25 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, useRouter } from 'expo-router';
-import React from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import { Alert, ScrollView, Text, View } from 'react-native';
-import * as z from 'zod';
-import { Button } from '../../components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../components/ui/card';
-import { Input } from '../../components/ui/input';
-import { useAuth } from '../../hooks/useAuth';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Link, useRouter } from "expo-router";
+import { Controller, useForm } from "react-hook-form";
+import { Alert, ScrollView, Text, View } from "react-native";
+import * as z from "zod";
+import { Button } from "../../components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "../../components/ui/card";
+import { Input } from "../../components/ui/input";
+import { useAuth } from "../../hooks/useAuth";
 
 const registerSchema = z.object({
-  firstName: z.string().min(2, 'First name is required'),
-  lastName: z.string().min(2, 'Last name is required'),
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  firstName: z.string().min(2, "First name is required"),
+  lastName: z.string().min(2, "Last name is required"),
+  email: z.string().email("Invalid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
 type RegisterFormData = z.infer<typeof registerSchema>;
@@ -21,66 +27,82 @@ type RegisterFormData = z.infer<typeof registerSchema>;
 export default function RegisterScreen() {
   const { signUp, isLoading } = useAuth();
   const router = useRouter();
-  
-  const { control, handleSubmit, formState: { errors } } = useForm<RegisterFormData>({
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      firstName: '',
-      lastName: '',
-      email: '',
-      password: '',
+      firstName: "",
+      lastName: "",
+      email: "",
+      password: "",
     },
   });
 
   const onSubmit = async (data: RegisterFormData) => {
     try {
       await signUp(data);
-      // AuthContext handles redirection
+      // Navigate to home after successful sign up
+      router.push("/(tabs)/home");
     } catch (error: any) {
-      Alert.alert('Registration Failed', error.response?.data?.message || 'Something went wrong');
+      Alert.alert(
+        "Registration Failed",
+        error.response?.data?.message || "Something went wrong",
+      );
     }
   };
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 16 }} className="bg-background">
+    <ScrollView
+      contentContainerStyle={{
+        flexGrow: 1,
+        justifyContent: "center",
+        padding: 16,
+      }}
+      className="bg-background"
+    >
       <Card className="w-full max-w-sm mx-auto">
         <CardHeader>
           <CardTitle>Create an account</CardTitle>
-          <CardDescription>Enter your details to get started with Lendly</CardDescription>
+          <CardDescription>
+            Enter your details to get started with Lendly
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <View className="flex-row space-x-2">
             <View className="flex-1">
-                <Controller
-                    control={control}
-                    name="firstName"
-                    render={({ field: { onChange, onBlur, value } }) => (
-                    <Input
-                        label="First Name"
-                        placeholder="John"
-                        onBlur={onBlur}
-                        onChangeText={onChange}
-                        value={value}
-                        error={errors.firstName?.message}
-                    />
-                    )}
-                />
+              <Controller
+                control={control}
+                name="firstName"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input
+                    label="First Name"
+                    placeholder="John"
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                    value={value}
+                    error={errors.firstName?.message}
+                  />
+                )}
+              />
             </View>
             <View className="flex-1">
-                <Controller
-                    control={control}
-                    name="lastName"
-                    render={({ field: { onChange, onBlur, value } }) => (
-                    <Input
-                        label="Last Name"
-                        placeholder="Doe"
-                        onBlur={onBlur}
-                        onChangeText={onChange}
-                        value={value}
-                        error={errors.lastName?.message}
-                    />
-                    )}
-                />
+              <Controller
+                control={control}
+                name="lastName"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input
+                    label="Last Name"
+                    placeholder="Doe"
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                    value={value}
+                    error={errors.lastName?.message}
+                  />
+                )}
+              />
             </View>
           </View>
           <Controller
@@ -116,17 +138,21 @@ export default function RegisterScreen() {
           />
         </CardContent>
         <CardFooter className="flex-col space-y-2">
-          <Button 
-            className="w-full" 
+          <Button
+            className="w-full"
             onPress={handleSubmit(onSubmit)}
             disabled={isLoading}
           >
-            {isLoading ? 'Creating account...' : 'Create Account'}
+            {isLoading ? "Creating account..." : "Create Account"}
           </Button>
           <View className="flex-row justify-center space-x-1">
-            <Text className="text-sm text-muted-foreground">Already have an account?</Text>
+            <Text className="text-sm text-muted-foreground">
+              Already have an account?
+            </Text>
             <Link href="/(auth)/login" asChild>
-                <Text className="text-sm font-medium text-primary underline">Sign in</Text>
+              <Text className="text-sm font-medium text-primary underline">
+                Sign in
+              </Text>
             </Link>
           </View>
         </CardFooter>

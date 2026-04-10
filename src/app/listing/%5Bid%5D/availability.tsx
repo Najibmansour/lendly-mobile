@@ -1,12 +1,12 @@
+import { addAvailabilityBlock, getAvailability, removeAvailabilityBlock } from '@/src/api/listings';
+import { Button } from '@/src/components/ui/button';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { Calendar, DateData } from 'react-native-calendars';
-import { addAvailabilityBlock, getAvailability, removeAvailabilityBlock } from '../../src/api/listings';
-import { Button } from '../../src/components/ui/button';
 
 export default function AvailabilityManagerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

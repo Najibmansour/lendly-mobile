@@ -4,14 +4,15 @@ export interface User {
   firstName: string;
   lastName: string;
   avatarUrl?: string | null;
-  role: 'user' | 'admin';
+  role: "user" | "admin";
   createdAt: string;
 }
 
 export interface AuthResponse {
   accessToken: string;
   refreshToken: string;
-  user: User;
+  expiresIn: number;
+  user?: User;
 }
 
 export interface Listing {
@@ -21,6 +22,10 @@ export interface Listing {
   pricePerDay: number;
   category: string;
   images: string[];
+  imageUrl?: string;
+  hourlyRate?: number;
+  dailyRate?: number;
+  weeklyRate?: number;
   city: string;
   ownerId: string;
   owner?: User;
@@ -42,7 +47,7 @@ export interface Booking {
   startDate: string;
   endDate: string;
   totalPrice: number;
-  status: 'pending' | 'confirmed' | 'rejected' | 'cancelled' | 'completed';
+  status: "pending" | "confirmed" | "rejected" | "cancelled" | "completed";
   listing?: Listing;
   renter?: User;
   createdAt: string;
@@ -50,8 +55,8 @@ export interface Booking {
 
 export interface Quote {
   listingId: string;
-  startDate: string;
-  endDate: string;
+  startAt: string;
+  endAt: string;
   totalPrice: number;
   days: number;
   serviceFee: number;
@@ -73,35 +78,37 @@ export interface RegisterDto {
 export interface CreateListingDto {
   title: string;
   description: string;
-  pricePerDay: number;
   category: string;
-  images: string[];
   city: string;
+  imageUrl?: string;
+  hourlyRate?: number;
+  dailyRate?: number;
+  weeklyRate?: number;
 }
 
-export interface UpdateListingDto extends Partial<CreateListingDto> { }
+export interface UpdateListingDto extends Partial<CreateListingDto> {}
 
 export interface ListingFilters {
   search?: string;
   category?: string;
   city?: string;
-  minPrice?: number;
-  maxPrice?: number;
-  sort?: 'newest' | 'price_asc' | 'price_desc';
   page?: number;
   limit?: number;
+  sort?: "newest" | "price";
 }
 
 export interface CreateBookingDto {
   listingId: string;
-  startDate: string;
-  endDate: string;
+  startAt: string;
+  endAt: string;
+  unitPreference?: "AUTO" | "HOUR" | "DAY" | "WEEK" | "MONTH";
 }
 
-export interface QuoteDto {
+export interface CreateQuoteDto {
   listingId: string;
-  startDate: string;
-  endDate: string;
+  startAt: string;
+  endAt: string;
+  unitPreference?: "AUTO" | "HOUR" | "DAY" | "WEEK" | "MONTH";
 }
 
 export interface AvailabilityBlockDto {

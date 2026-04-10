@@ -1,21 +1,23 @@
+import { getListing, updateListing } from '@/src/api/listings';
+import { Button } from '@/src/components/ui/button';
+import { Input } from '@/src/components/ui/input';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
 import * as z from 'zod';
-import { getListing, updateListing } from '../../src/api/listings';
-import { Button } from '../../src/components/ui/button';
-import { Input } from '../../src/components/ui/input';
 
 const editListingSchema = z.object({
   title: z.string().min(5),
   description: z.string().min(20),
-  pricePerDay: z.coerce.number().min(1),
   category: z.string().min(2),
   city: z.string().min(2),
-  imageUrl: z.string().url(),
+  imageUrl: z.preprocess((value) => (value === '' ? undefined : value), z.string().url('Must be a valid URL').optional()),
+  hourlyRate: z.preprocess((value) => (value === '' ? undefined : Number(value)), z.number().min(0.01, 'Hourly rate must be at least 0.01').optional()),
+  dailyRate: z.preprocess((value) => (value === '' ? undefined : Number(value)), z.number().min(0.01, 'Daily rate must be at least 0.01').optional()),
+  weeklyRate: z.preprocess((value) => (value === '' ? undefined : Number(value)), z.number().min(0.01, 'Weekly rate must be at least 0.01').optional()),
 });
 
 type EditListingFormData = z.infer<typeof editListingSchema>;
@@ -40,10 +42,12 @@ export default function EditListingScreen() {
       reset({
         title: listing.title,
         description: listing.description,
-        pricePerDay: listing.pricePerDay,
         category: listing.category,
         city: listing.city,
-        imageUrl: listing.images?.[0] || '',
+        imageUrl: listing.imageUrl ?? '',
+        hourlyRate: listing.hourlyRate,
+        dailyRate: listing.dailyRate,
+        weeklyRate: listing.weeklyRate,
       });
     }
   }, [listing, reset]);
@@ -51,8 +55,7 @@ export default function EditListingScreen() {
   const { mutate, isPending } = useMutation({
     mutationFn: (data: EditListingFormData) => updateListing(id!, {
         ...data,
-        images: [data.imageUrl],
-        pricePerDay: Number(data.pricePerDay)
+        imageUrl: data.imageUrl || undefined,
     }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['listing', id] });
@@ -111,15 +114,49 @@ export default function EditListingScreen() {
                 <View className="flex-1">
                     <Controller
                         control={control}
-                        name="pricePerDay"
+                        name="hourlyRate"
                         render={({ field: { onChange, onBlur, value } }) => (
                         <Input
-                            label="Price / Day"
+                            label="Hourly Rate"
                             keyboardType="numeric"
                             onBlur={onBlur}
                             onChangeText={onChange}
-                            value={String(value || '')}
-                            error={errors.pricePerDay?.message}
+                            value={value != null ? String(value) : ''}
+                            error={errors.hourlyRate?.message}
+                        />
+                        )}
+                    />
+                </View>
+                <View className="flex-1">
+                    <Controller
+                        control={control}
+                        name="dailyRate"
+                        render={({ field: { onChange, onBlur, value } }) => (
+                        <Input
+                            label="Daily Rate"
+                            keyboardType="numeric"
+                            onBlur={onBlur}
+                            onChangeText={onChange}
+                            value={value != null ? String(value) : ''}
+                            error={errors.dailyRate?.message}
+                        />
+                        )}
+                    />
+                </View>
+            </View>
+            <View className="flex-row space-x-2">
+                <View className="flex-1">
+                    <Controller
+                        control={control}
+                        name="weeklyRate"
+                        render={({ field: { onChange, onBlur, value } }) => (
+                        <Input
+                            label="Weekly Rate"
+                            keyboardType="numeric"
+                            onBlur={onBlur}
+                            onChangeText={onChange}
+                            value={value != null ? String(value) : ''}
+                            error={errors.weeklyRate?.message}
                         />
                         )}
                     />
