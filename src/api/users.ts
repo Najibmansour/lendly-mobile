@@ -1,8 +1,8 @@
-import { UpdateUserDto, User } from '../types/api';
-import { apiClient } from './client';
+import { UpdateUserDto, User } from "../types/api";
+import { apiClient } from "./client";
 
 export const updateUser = async (data: UpdateUserDto): Promise<User> => {
-  const response = await apiClient.patch<User>('/users/me', data);
+  const response = await apiClient.patch<User>("/users/me", data);
   return response.data;
 };
 

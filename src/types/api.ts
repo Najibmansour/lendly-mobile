@@ -116,7 +116,9 @@ export interface AvailabilityBlockDto {
   endDate: string;
 }
 
-export interface UpdateUserDto extends Partial<Pick<User, 'firstName' | 'lastName'>> {}
+export interface UpdateUserDto extends Partial<
+  Pick<User, "firstName" | "lastName">
+> {}
 
 export interface PaginatedResponse<T> {
   items: T[];
