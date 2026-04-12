@@ -5,7 +5,7 @@ import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Alert, ScrollView, View } from 'react-native';
 import * as z from 'zod';
-import { apiClient } from '../../api/client'; // Need a dedicated updateUser endpoint in api/users.ts
+import { updateUser } from '../../api/users';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { useAuth } from '../../hooks/useAuth';
@@ -17,12 +17,6 @@ const editProfileSchema = z.object({
 });
 
 type EditProfileFormData = z.infer<typeof editProfileSchema>;
-
-// Quick inline API call for updating user
-const updateUser = async (data: Partial<EditProfileFormData>) => {
-    const response = await apiClient.patch('/users/me', data);
-    return response.data;
-};
 
 export default function EditProfileScreen() {
   const { user } = useAuth();

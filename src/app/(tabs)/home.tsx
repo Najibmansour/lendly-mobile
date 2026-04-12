@@ -30,12 +30,14 @@ export default function HomeScreen() {
           limit: 10,
           sort: "newest",
         });
-        // Ensure we return a valid structure
-        if (!result || !result.meta) {
+        console.log("Listings API response page:", pageParam, result);
+        if (!result || !result.items) {
           console.warn("Invalid API response structure:", result);
           return {
-            data: [],
-            meta: { total: 0, page: pageParam, lastPage: 1 },
+            items: [],
+            page: pageParam,
+            limit: 10,
+            total: 0,
           };
         }
         return result;
@@ -45,20 +47,21 @@ export default function HomeScreen() {
       }
     },
     getNextPageParam: (lastPage: any) => {
-      if (
-        lastPage &&
-        lastPage.meta &&
-        lastPage.meta.page < lastPage.meta.lastPage
-      ) {
-        return lastPage.meta.page + 1;
+      if (lastPage && lastPage.items) {
+        const lastPageNum = lastPage.page || 1;
+        const total = lastPage.total || 0;
+        const limit = lastPage.limit || 10;
+        const totalPages = Math.ceil(total / limit);
+        if (lastPageNum < totalPages) {
+          return lastPageNum + 1;
+        }
       }
       return undefined;
     },
     initialPageParam: 1,
   });
 
-  const listings = data?.pages?.flatMap((page: any) => page?.data || []) || [];
-
+  const listings = data?.pages?.flatMap((page: any) => page?.items || []) || [];
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
       <View className="p-4 bg-background border-b border-border">
@@ -83,6 +86,10 @@ export default function HomeScreen() {
             {error instanceof Error ? error.message : "Unknown error"}
           </Text>
         </View>
+      ) : listings.length === 0 ? (
+        <View className="flex-1 justify-center items-center py-20">
+          <Text className="text-muted-foreground">No listings found</Text>
+        </View>
       ) : (
         <FlatList
           data={listings}
@@ -90,21 +97,23 @@ export default function HomeScreen() {
           keyExtractor={(item) => item.id}
           contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
           onEndReached={() => {
-            if (hasNextPage) fetchNextPage();
+            if (hasNextPage && !isFetchingNextPage) {
+              console.log(
+                "Fetching next page, current items:",
+                listings.length,
+              );
+              fetchNextPage();
+            }
           }}
           onEndReachedThreshold={0.5}
           ListFooterComponent={
             isFetchingNextPage ? (
-              <ActivityIndicator size="small" className="py-4" />
+              <View className="py-4 items-center">
+                <ActivityIndicator size="small" color="#000" />
+              </View>
             ) : null
           }
-          ListEmptyComponent={
-            <View className="flex-1 justify-center items-center py-20">
-              <Text className="text-muted-foreground">No listings found</Text>
-            </View>
-          }
-          refreshing={isLoading}
-          onRefresh={refetch}
+          scrollEnabled={true}
         />
       )}
     </SafeAreaView>
