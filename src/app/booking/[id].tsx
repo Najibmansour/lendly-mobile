@@ -3,10 +3,10 @@ import { format, parseISO } from "date-fns";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, Alert, ScrollView, Text, View } from "react-native";
 import {
-  acceptBooking,
-  cancelBooking,
-  declineBooking,
-  getBooking,
+    acceptBooking,
+    cancelBooking,
+    declineBooking,
+    getBooking,
 } from "../../api/bookings";
 import { Button } from "../../components/ui/button";
 

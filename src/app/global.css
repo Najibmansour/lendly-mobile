@@ -41,8 +41,15 @@
     --notion-badge-text: 270 85% 55%;
 
     /* Shadows */
-    --shadow-card: 0px 4px 18px rgba(0,0,0,0.04), 0px 2.025px 7.84688px rgba(0,0,0,0.027), 0px 0.8px 2.925px rgba(0,0,0,0.02), 0px 0.175px 1.04062px rgba(0,0,0,0.01);
-    --shadow-deep: 0px 1px 3px rgba(0,0,0,0.01), 0px 3px 7px rgba(0,0,0,0.02), 0px 7px 15px rgba(0,0,0,0.02), 0px 14px 28px rgba(0,0,0,0.04), 0px 23px 52px rgba(0,0,0,0.05);
+    --shadow-card:
+      0px 4px 18px rgba(0, 0, 0, 0.04),
+      0px 2.025px 7.84688px rgba(0, 0, 0, 0.027),
+      0px 0.8px 2.925px rgba(0, 0, 0, 0.02),
+      0px 0.175px 1.04062px rgba(0, 0, 0, 0.01);
+    --shadow-deep:
+      0px 1px 3px rgba(0, 0, 0, 0.01), 0px 3px 7px rgba(0, 0, 0, 0.02),
+      0px 7px 15px rgba(0, 0, 0, 0.02), 0px 14px 28px rgba(0, 0, 0, 0.04),
+      0px 23px 52px rgba(0, 0, 0, 0.05);
   }
 
   .dark {
