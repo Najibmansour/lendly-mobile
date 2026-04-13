@@ -8,12 +8,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary',
+        default: 'bg-notion-purple',
         destructive: 'bg-destructive',
         outline: 'border border-input bg-background',
-        secondary: 'bg-secondary',
+        secondary: 'bg-notion-badge-bg border border-notion-purple/20',
         ghost: '',
         link: '',
+        pill: 'bg-notion-badge-bg rounded-full border border-notion-purple/20',
       },
       size: {
         default: 'h-10 px-4 py-2',
@@ -32,12 +33,13 @@ const buttonVariants = cva(
 const buttonTextVariants = cva('text-sm font-medium', {
     variants: {
       variant: {
-        default: 'text-primary-foreground',
+        default: 'text-white',
         destructive: 'text-destructive-foreground',
         outline: 'text-foreground',
-        secondary: 'text-secondary-foreground',
+        secondary: 'text-notion-purple',
         ghost: 'text-foreground',
-        link: 'text-primary underline',
+        link: 'text-notion-purple underline',
+        pill: 'text-notion-badge-text',
       },
     },
     defaultVariants: {
@@ -57,7 +59,7 @@ const Button = React.forwardRef<React.ElementRef<typeof TouchableOpacity>, Butto
       <TouchableOpacity
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
-        activeOpacity={0.8}
+        activeOpacity={0.9}
         {...props}
       >
         {typeof children === 'string' ? (

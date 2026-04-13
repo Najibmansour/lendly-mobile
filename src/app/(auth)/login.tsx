@@ -53,7 +53,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <View className="flex-1 justify-center items-center bg-background p-4">
+    <View className="flex-1 justify-center items-center bg-white p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Welcome back</CardTitle>
@@ -103,11 +103,11 @@ export default function LoginScreen() {
             {isLoading ? "Signing in..." : "Sign In"}
           </Button>
           <View className="flex-row justify-center space-x-1">
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-sm text-notion-warm-gray-500">
               Don't have an account?
             </Text>
             <Link href="/(auth)/register" asChild>
-              <Text className="text-sm font-medium text-primary underline">
+              <Text className="text-sm font-medium text-notion-purple underline">
                 Sign up
               </Text>
             </Link>

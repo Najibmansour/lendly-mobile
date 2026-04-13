@@ -61,7 +61,7 @@ export default function RegisterScreen() {
         justifyContent: "center",
         padding: 16,
       }}
-      className="bg-background"
+      className="bg-white"
     >
       <Card className="w-full max-w-sm mx-auto">
         <CardHeader>
@@ -146,11 +146,11 @@ export default function RegisterScreen() {
             {isLoading ? "Creating account..." : "Create Account"}
           </Button>
           <View className="flex-row justify-center space-x-1">
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-sm text-notion-warm-gray-500">
               Already have an account?
             </Text>
             <Link href="/(auth)/login" asChild>
-              <Text className="text-sm font-medium text-primary underline">
+              <Text className="text-sm font-medium text-notion-purple underline">
                 Sign in
               </Text>
             </Link>

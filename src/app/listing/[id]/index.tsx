@@ -17,81 +17,81 @@ export default function ListingDetailsScreen() {
 
   if (isLoading) {
     return (
-      <View className="flex-1 justify-center items-center">
-        <ActivityIndicator size="large" />
+      <View className="flex-1 justify-center items-center bg-white">
+        <ActivityIndicator size="large" color="#7c3aed" />
       </View>
     );
   }
 
   if (isError || !listing) {
     return (
-      <View className="flex-1 justify-center items-center">
+      <View className="flex-1 justify-center items-center bg-white">
         <Text className="text-destructive">Listing not found</Text>
       </View>
     );
   }
 
   return (
-    <View className="flex-1 bg-background relative">
-      <Stack.Screen options={{ 
-        headerShown: true, 
+    <View className="flex-1 bg-white relative">
+      <Stack.Screen options={{
+        headerShown: true,
         title: '',
         headerTransparent: true,
-        headerTintColor: '#fff' 
+        headerTintColor: '#fff'
       }} />
-      
+
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
         {/* Hero Image */}
-        <View className="w-full h-72 bg-muted relative">
+        <View className="w-full h-72 bg-notion-warm-white relative">
             {listing.images?.[0] ? (
-                <Image 
-                    source={{ uri: listing.images[0] }} 
+                <Image
+                    source={{ uri: listing.images[0] }}
                     className="w-full h-full object-cover"
                 />
             ) : (
                 <View className="flex-1 justify-center items-center">
-                    <Text className="text-muted-foreground">No Images</Text>
+                    <Text className="text-notion-warm-gray-500">No Images</Text>
                 </View>
             )}
         </View>
 
-        <View className="p-6 -mt-6 rounded-t-3xl bg-background shadow-lg">
+        <View className="p-6 -mt-6 rounded-t-3xl bg-white shadow-card border-t border-black/10">
             <View className="flex-row justify-between items-start mb-4">
                 <View className="flex-1 mr-4">
-                    <Text className="text-2xl font-bold text-foreground mb-1">{listing.title}</Text>
+                    <Text className="text-2xl font-bold text-black/95 mb-1">{listing.title}</Text>
                     <View className="flex-row items-center">
-                        <MapPin size={16} className="text-muted-foreground mr-1" color="#888" />
-                        <Text className="text-muted-foreground">{listing.city}</Text>
+                        <MapPin size={16} className="text-notion-warm-gray-500 mr-1" color="#615d59" />
+                        <Text className="text-notion-warm-gray-500">{listing.city}</Text>
                     </View>
                 </View>
-                <View className="bg-primary/10 px-3 py-2 rounded-lg">
-                     <Text className="text-lg font-bold text-primary">${listing.pricePerDay}</Text>
-                     <Text className="text-xs text-primary text-center">/day</Text>
+                <View className="bg-notion-badge-bg px-3 py-2 rounded-lg border border-notion-purple/20">
+                     <Text className="text-lg font-bold text-notion-purple">${listing.pricePerDay}</Text>
+                     <Text className="text-xs text-notion-purple text-center">/day</Text>
                 </View>
             </View>
 
-            <View className="border-t border-border py-4 mb-4">
+            <View className="border-t border-black/10 py-4 mb-4">
                 <View className="flex-row items-center mb-2">
-                    <User size={16} className="text-muted-foreground mr-2" color="#888" />
-                    <Text className="text-sm font-medium">Owner ID: {listing.ownerId}</Text>
+                    <User size={16} className="text-notion-warm-gray-500 mr-2" color="#615d59" />
+                    <Text className="text-sm font-medium text-black/95">Owner ID: {listing.ownerId}</Text>
                 </View>
                 <View className="flex-row items-center">
-                    <Calendar size={16} className="text-muted-foreground mr-2" color="#888" />
-                    <Text className="text-sm text-muted-foreground">{listing.category}</Text>
+                    <Calendar size={16} className="text-notion-warm-gray-500 mr-2" color="#615d59" />
+                    <Text className="text-sm text-notion-warm-gray-500">{listing.category}</Text>
                 </View>
             </View>
 
-            <Text className="text-lg font-semibold mb-2">Description</Text>
-            <Text className="text-base text-muted-foreground leading-6">
+            <Text className="text-lg font-semibold mb-2 text-black/95">Description</Text>
+            <Text className="text-base text-notion-warm-gray-500 leading-6">
                 {listing.description}
             </Text>
         </View>
       </ScrollView>
 
       {/* Book Button Footer */}
-      <View className="absolute bottom-0 left-0 right-0 p-4 bg-background border-t border-border">
-        <Button 
-            className="w-full" 
+      <View className="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-black/10">
+        <Button
+            className="w-full"
             size="lg"
             onPress={() => {
                 // Navigate to Quote/Book screen

@@ -4,26 +4,45 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    --background: 0 0% 100%; /* Pure White */
+    --foreground: 0 0% 5%; /* Near-Black rgba(0,0,0,0.95) */
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 0 0% 5%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
+    --popover-foreground: 0 0% 5%;
+    --primary: 270 85% 55%; /* Primary Purple #7c3aed */
     --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
+    --secondary: 270 85% 12%; /* Soft purple tint rgba(124,58,237,0.08) approx */
+    --secondary-foreground: 270 85% 55%;
+    --muted: 30 10% 95%; /* Warm White #f6f5f4 approx */
+    --muted-foreground: 30 5% 40%; /* Warm Gray 500 #615d59 approx */
+    --accent: 270 85% 55%;
+    --accent-foreground: 0 0% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 10% 3.9%;
-    --radius: 0.5rem;
+    --border: 0 0% 90%; /* Whisper border rgba(0,0,0,0.1) approx */
+    --input: 0 0% 90%;
+    --ring: 270 85% 55%; /* Focus Purple */
+    --radius: 0.75rem; /* 12px for cards */
+
+    /* Notion-inspired colors */
+    --notion-purple: 270 85% 55%;
+    --notion-purple-active: 270 85% 45%; /* #6d28d9 */
+    --notion-warm-white: 30 10% 95%; /* #f6f5f4 */
+    --notion-warm-gray-500: 30 5% 40%; /* #615d59 */
+    --notion-warm-gray-300: 30 5% 65%; /* #a39e98 */
+    --notion-deep-navy: 240 70% 25%; /* #213183 */
+    --notion-teal: 175 70% 40%; /* #2a9d99 */
+    --notion-green: 135 85% 35%; /* #1aae39 */
+    --notion-orange: 25 100% 45%; /* #dd5b00 */
+    --notion-pink: 320 100% 65%; /* #ff64c8 */
+    --notion-brown: 30 50% 25%; /* #523410 */
+    --notion-badge-bg: 270 100% 97%; /* #f5f3ff */
+    --notion-badge-text: 270 85% 55%;
+
+    /* Shadows */
+    --shadow-card: 0px 4px 18px rgba(0,0,0,0.04), 0px 2.025px 7.84688px rgba(0,0,0,0.027), 0px 0.8px 2.925px rgba(0,0,0,0.02), 0px 0.175px 1.04062px rgba(0,0,0,0.01);
+    --shadow-deep: 0px 1px 3px rgba(0,0,0,0.01), 0px 3px 7px rgba(0,0,0,0.02), 0px 7px 15px rgba(0,0,0,0.02), 0px 14px 28px rgba(0,0,0,0.04), 0px 23px 52px rgba(0,0,0,0.05);
   }
 
   .dark {

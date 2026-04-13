@@ -63,32 +63,32 @@ export default function HomeScreen() {
 
   const listings = data?.pages?.flatMap((page: any) => page?.items || []) || [];
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
-      <View className="p-4 bg-background border-b border-border">
+    <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+      <View className="p-4 bg-white border-b border-black/10">
         <Input
           placeholder="Search listings..."
           value={search}
           onChangeText={setSearch}
-          className="bg-secondary/50 border-0"
+          className="bg-notion-warm-white border-0"
         />
       </View>
 
       {isLoading ? (
         <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#000" />
+          <ActivityIndicator size="large" color="#7c3aed" />
         </View>
       ) : isError ? (
         <View className="flex-1 justify-center items-center p-4">
           <Text className="text-destructive text-center mb-2">
             Error loading listings
           </Text>
-          <Text className="text-muted-foreground text-center text-sm">
+          <Text className="text-notion-warm-gray-500 text-center text-sm">
             {error instanceof Error ? error.message : "Unknown error"}
           </Text>
         </View>
       ) : listings.length === 0 ? (
         <View className="flex-1 justify-center items-center py-20">
-          <Text className="text-muted-foreground">No listings found</Text>
+          <Text className="text-notion-warm-gray-500">No listings found</Text>
         </View>
       ) : (
         <FlatList
@@ -109,7 +109,7 @@ export default function HomeScreen() {
           ListFooterComponent={
             isFetchingNextPage ? (
               <View className="py-4 items-center">
-                <ActivityIndicator size="small" color="#000" />
+                <ActivityIndicator size="small" color="#7c3aed" />
               </View>
             ) : null
           }

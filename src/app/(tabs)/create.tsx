@@ -81,9 +81,9 @@ export default function CreateListingScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
+    <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
       <ScrollView contentContainerStyle={{ padding: 16 }}>
-        <Text className="text-2xl font-bold mb-6 text-foreground">
+        <Text className="text-2xl font-bold mb-6 text-black/95">
           List a New Item
         </Text>
 

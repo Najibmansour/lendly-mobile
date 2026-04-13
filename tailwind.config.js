@@ -45,9 +45,32 @@ module.exports = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        // Notion-inspired colors
+        notion: {
+          purple: "hsl(var(--notion-purple))",
+          "purple-active": "hsl(var(--notion-purple-active))",
+          "warm-white": "hsl(var(--notion-warm-white))",
+          "warm-gray-500": "hsl(var(--notion-warm-gray-500))",
+          "warm-gray-300": "hsl(var(--notion-warm-gray-300))",
+          "deep-navy": "hsl(var(--notion-deep-navy))",
+          teal: "hsl(var(--notion-teal))",
+          green: "hsl(var(--notion-green))",
+          orange: "hsl(var(--notion-orange))",
+          pink: "hsl(var(--notion-pink))",
+          brown: "hsl(var(--notion-brown))",
+          "badge-bg": "hsl(var(--notion-badge-bg))",
+          "badge-text": "hsl(var(--notion-badge-text))",
+        },
       },
       borderWidth: {
         hairline: hairlineWidth(),
+      },
+      boxShadow: {
+        card: "var(--shadow-card)",
+        deep: "var(--shadow-deep)",
+      },
+      borderRadius: {
+        notion: "0.75rem", // 12px for cards
       },
     },
   },

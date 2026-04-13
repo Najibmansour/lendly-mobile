@@ -6,7 +6,7 @@ const Card = React.forwardRef<View, ViewProps>(({ className, ...props }, ref) =>
   <View
     ref={ref}
     className={cn(
-      'rounded-lg border border-border bg-card shadow-sm',
+      'rounded-notion border border-black/10 bg-white shadow-card',
       className
     )}
     {...props}
@@ -27,7 +27,7 @@ const CardTitle = React.forwardRef<Text, React.ComponentProps<typeof Text>>(({ c
   <Text
     ref={ref}
     className={cn(
-      'text-2xl font-semibold leading-none tracking-tight text-card-foreground',
+      'text-2xl font-semibold leading-none tracking-tight text-black/95',
       className
     )}
     {...props}
@@ -38,7 +38,7 @@ CardTitle.displayName = 'CardTitle';
 const CardDescription = React.forwardRef<Text, React.ComponentProps<typeof Text>>(({ className, ...props }, ref) => (
   <Text
     ref={ref}
-    className={cn('text-sm text-muted-foreground', className)}
+    className={cn('text-sm text-notion-warm-gray-500', className)}
     {...props}
   />
 ));

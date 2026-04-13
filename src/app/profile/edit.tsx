@@ -58,7 +58,7 @@ export default function EditProfileScreen() {
   return (
     <ScrollView
       contentContainerStyle={{ padding: 16 }}
-      className="flex-1 bg-background"
+      className="flex-1 bg-white"
     >
       <Stack.Screen options={{ title: "Edit Profile" }} />
       <View className="space-y-4">

@@ -14,31 +14,31 @@ export function ListingCard({ listing }: ListingCardProps) {
     <Link href={`/listing/${listing.id}`} asChild>
       <TouchableOpacity activeOpacity={0.9}>
         <Card className="w-full overflow-hidden mb-4">
-          <View className="h-48 w-full bg-muted relative">
+          <View className="h-48 w-full bg-notion-warm-white relative rounded-t-notion">
             {listing.images?.[0] ? (
-              <Image 
-                source={{ uri: listing.images[0] }} 
-                className="w-full h-full object-cover"
+              <Image
+                source={{ uri: listing.images[0] }}
+                className="w-full h-full object-cover rounded-t-notion"
                 resizeMode="cover"
               />
             ) : (
-              <View className="items-center justify-center flex-1 bg-secondary">
-                 <Text className="text-muted-foreground">No Image</Text>
+              <View className="items-center justify-center flex-1 bg-notion-warm-white rounded-t-notion">
+                 <Text className="text-notion-warm-gray-500">No Image</Text>
               </View>
             )}
-            <View className="absolute top-2 right-2 bg-background/90 px-2 py-1 rounded text-xs font-bold shadow-sm">
-                <Text className="text-foreground text-xs font-bold">${listing.pricePerDay}/day</Text>
+            <View className="absolute top-2 right-2 bg-white/95 px-2 py-1 rounded-md shadow-card border border-black/10">
+                <Text className="text-black/95 text-xs font-bold">${listing.pricePerDay}/day</Text>
             </View>
           </View>
           <CardContent className="p-4">
-            <Text className="text-lg font-bold text-foreground mb-1" numberOfLines={1}>
+            <Text className="text-lg font-bold text-black/95 mb-1" numberOfLines={1}>
               {listing.title}
             </Text>
-            <View className="flex-row items-center text-muted-foreground mb-1">
-                <MapPin size={14} className="text-muted-foreground mr-1" color="#888" />
-                <Text className="text-sm text-muted-foreground">{listing.city}</Text>
+            <View className="flex-row items-center text-notion-warm-gray-500 mb-1">
+                <MapPin size={14} className="text-notion-warm-gray-500 mr-1" color="#615d59" />
+                <Text className="text-sm text-notion-warm-gray-500">{listing.city}</Text>
             </View>
-            <Text className="text-sm text-muted-foreground line-clamp-2" numberOfLines={2}>
+            <Text className="text-sm text-notion-warm-gray-500 line-clamp-2" numberOfLines={2}>
                  {listing.category}
             </Text>
           </CardContent>
