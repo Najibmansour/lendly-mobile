@@ -21,12 +21,17 @@ export interface Listing {
   description: string;
   pricePerDay: number;
   category: string;
+  condition: string;
+  tags: string[];
   images: string[];
   imageUrl?: string;
   hourlyRate?: number;
   dailyRate?: number;
   weeklyRate?: number;
   city: string;
+  latitude: number;
+  longitude: number;
+  address: string;
   ownerId: string;
   owner?: User;
   createdAt: string;
@@ -79,11 +84,17 @@ export interface CreateListingDto {
   title: string;
   description: string;
   category: string;
+  condition: string;
+  tags: string[];
   city: string;
+  images: string[];
   imageUrl?: string;
   hourlyRate?: number;
   dailyRate?: number;
   weeklyRate?: number;
+  latitude: number;
+  longitude: number;
+  address: string;
 }
 
 export interface UpdateListingDto extends Partial<CreateListingDto> {}

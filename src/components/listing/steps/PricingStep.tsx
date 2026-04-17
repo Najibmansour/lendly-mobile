@@ -1,0 +1,252 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+import { ScrollView, Switch, Text, View } from "react-native";
+import * as z from "zod";
+import { ListingFormData } from "../../../types/listing";
+import { Button } from "../../ui/button";
+import { Input } from "../../ui/input";
+
+const pricingSchema = z
+  .object({
+    hourlyEnabled: z.boolean(),
+    hourlyRate: z.number().min(0.01, "Rate must be at least 0.01").optional(),
+    dailyEnabled: z.boolean(),
+    dailyRate: z.number().min(0.01, "Rate must be at least 0.01").optional(),
+    weeklyEnabled: z.boolean(),
+    weeklyRate: z.number().min(0.01, "Rate must be at least 0.01").optional(),
+  })
+  .refine(
+    (data) => data.hourlyEnabled || data.dailyEnabled || data.weeklyEnabled,
+    {
+      message: "At least one pricing option must be enabled",
+      path: ["hourlyEnabled"], // This will show the error on the first field
+    },
+  )
+  .refine(
+    (data) => !data.hourlyEnabled || (data.hourlyEnabled && data.hourlyRate),
+    {
+      message: "Hourly rate is required when enabled",
+      path: ["hourlyRate"],
+    },
+  )
+  .refine(
+    (data) => !data.dailyEnabled || (data.dailyEnabled && data.dailyRate),
+    {
+      message: "Daily rate is required when enabled",
+      path: ["dailyRate"],
+    },
+  )
+  .refine(
+    (data) => !data.weeklyEnabled || (data.weeklyEnabled && data.weeklyRate),
+    {
+      message: "Weekly rate is required when enabled",
+      path: ["weeklyRate"],
+    },
+  );
+
+type PricingFormData = z.infer<typeof pricingSchema>;
+
+interface PricingStepProps {
+  data: ListingFormData;
+  onUpdate: (updates: Partial<ListingFormData>) => void;
+  onNext: () => void;
+  onPrev: () => void;
+}
+
+export function PricingStep({
+  data,
+  onUpdate,
+  onNext,
+  onPrev,
+}: PricingStepProps) {
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isValid },
+    watch,
+    setValue,
+  } = useForm<PricingFormData>({
+    resolver: zodResolver(pricingSchema),
+    defaultValues: {
+      hourlyEnabled: data.pricing.hourly.enabled,
+      hourlyRate: data.pricing.hourly.rate || undefined,
+      dailyEnabled: data.pricing.daily.enabled,
+      dailyRate: data.pricing.daily.rate || undefined,
+      weeklyEnabled: data.pricing.weekly.enabled,
+      weeklyRate: data.pricing.weekly.rate || undefined,
+    },
+    mode: "onChange",
+  });
+
+  const hourlyEnabled = watch("hourlyEnabled");
+  const dailyEnabled = watch("dailyEnabled");
+  const weeklyEnabled = watch("weeklyEnabled");
+
+  const onSubmit = (formData: PricingFormData) => {
+    onUpdate({
+      pricing: {
+        hourly: {
+          enabled: formData.hourlyEnabled,
+          rate: formData.hourlyRate || null,
+        },
+        daily: {
+          enabled: formData.dailyEnabled,
+          rate: formData.dailyRate || null,
+        },
+        weekly: {
+          enabled: formData.weeklyEnabled,
+          rate: formData.weeklyRate || null,
+        },
+      },
+    });
+    onNext();
+  };
+
+  const togglePricing = (
+    type: "hourly" | "daily" | "weekly",
+    enabled: boolean,
+  ) => {
+    const enabledField = `${type}Enabled` as keyof PricingFormData;
+    const rateField = `${type}Rate` as keyof PricingFormData;
+
+    setValue(enabledField, enabled);
+    if (!enabled) {
+      setValue(rateField, undefined);
+    }
+  };
+
+  return (
+    <View className="flex-1">
+      <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
+        <View className="py-6 space-y-6">
+          <Text className="text-lg font-semibold text-black/95">
+            Set your rental prices
+          </Text>
+          <Text className="text-sm text-notion-warm-gray-500">
+            Choose at least one pricing option. You can enable multiple rates.
+          </Text>
+
+          {/* Hourly Pricing */}
+          <View className="bg-white border border-gray-200 rounded-lg p-4">
+            <View className="flex-row items-center justify-between mb-3">
+              <Text className="text-base font-medium text-black/95">
+                Hourly Rate
+              </Text>
+              <Switch
+                value={hourlyEnabled}
+                onValueChange={(value) => togglePricing("hourly", value)}
+                trackColor={{ false: "#d1d5db", true: "#7c3aed" }}
+                thumbColor={hourlyEnabled ? "#ffffff" : "#f3f4f6"}
+              />
+            </View>
+            {hourlyEnabled && (
+              <Controller
+                control={control}
+                name="hourlyRate"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input
+                    placeholder="$0.00"
+                    keyboardType="decimal-pad"
+                    onBlur={onBlur}
+                    onChangeText={(text) =>
+                      onChange(text ? parseFloat(text) : undefined)
+                    }
+                    value={value?.toString() || ""}
+                    error={errors.hourlyRate?.message}
+                  />
+                )}
+              />
+            )}
+          </View>
+
+          {/* Daily Pricing */}
+          <View className="bg-white border border-gray-200 rounded-lg p-4">
+            <View className="flex-row items-center justify-between mb-3">
+              <Text className="text-base font-medium text-black/95">
+                Daily Rate
+              </Text>
+              <Switch
+                value={dailyEnabled}
+                onValueChange={(value) => togglePricing("daily", value)}
+                trackColor={{ false: "#d1d5db", true: "#7c3aed" }}
+                thumbColor={dailyEnabled ? "#ffffff" : "#f3f4f6"}
+              />
+            </View>
+            {dailyEnabled && (
+              <Controller
+                control={control}
+                name="dailyRate"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input
+                    placeholder="$0.00"
+                    keyboardType="decimal-pad"
+                    onBlur={onBlur}
+                    onChangeText={(text) =>
+                      onChange(text ? parseFloat(text) : undefined)
+                    }
+                    value={value?.toString() || ""}
+                    error={errors.dailyRate?.message}
+                  />
+                )}
+              />
+            )}
+          </View>
+
+          {/* Weekly Pricing */}
+          <View className="bg-white border border-gray-200 rounded-lg p-4">
+            <View className="flex-row items-center justify-between mb-3">
+              <Text className="text-base font-medium text-black/95">
+                Weekly Rate
+              </Text>
+              <Switch
+                value={weeklyEnabled}
+                onValueChange={(value) => togglePricing("weekly", value)}
+                trackColor={{ false: "#d1d5db", true: "#7c3aed" }}
+                thumbColor={weeklyEnabled ? "#ffffff" : "#f3f4f6"}
+              />
+            </View>
+            {weeklyEnabled && (
+              <Controller
+                control={control}
+                name="weeklyRate"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input
+                    placeholder="$0.00"
+                    keyboardType="decimal-pad"
+                    onBlur={onBlur}
+                    onChangeText={(text) =>
+                      onChange(text ? parseFloat(text) : undefined)
+                    }
+                    value={value?.toString() || ""}
+                    error={errors.weeklyRate?.message}
+                  />
+                )}
+              />
+            )}
+          </View>
+
+          {errors.hourlyEnabled && (
+            <Text className="text-sm text-red-500">
+              {errors.hourlyEnabled.message}
+            </Text>
+          )}
+        </View>
+      </ScrollView>
+
+      <View className="px-6 py-4 border-t border-gray-200 bg-white">
+        <View className="flex-row space-x-3">
+          <Button variant="outline" onPress={onPrev} className="flex-1">
+            Back
+          </Button>
+          <Button
+            onPress={handleSubmit(onSubmit)}
+            disabled={!isValid}
+            className="flex-1"
+          >
+            Next: Photos
+          </Button>
+        </View>
+      </View>
+    </View>
+  );
+}

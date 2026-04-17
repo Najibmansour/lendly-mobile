@@ -1,0 +1,153 @@
+import { DollarSign, MapPin } from "lucide-react-native";
+import { Image, ScrollView, Text, View } from "react-native";
+import { ListingFormData } from "../../../types/listing";
+import { Badge } from "../../ui/badge";
+import { Button } from "../../ui/button";
+
+interface ReviewStepProps {
+  data: ListingFormData;
+  onSubmit: () => void;
+  onPrev: () => void;
+  isSubmitting: boolean;
+}
+
+export function ReviewStep({
+  data,
+  onSubmit,
+  onPrev,
+  isSubmitting,
+}: ReviewStepProps) {
+  const enabledPricing = Object.entries(data.pricing)
+    .filter(([_, pricing]) => pricing.enabled)
+    .map(([period, pricing]) => ({
+      period: period.charAt(0).toUpperCase() + period.slice(1),
+      rate: pricing.rate,
+    }));
+
+  return (
+    <View className="flex-1">
+      <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
+        <View className="py-6 space-y-6">
+          <View>
+            <Text className="text-lg font-semibold text-black/95">
+              Review your listing
+            </Text>
+            <Text className="text-sm text-notion-warm-gray-500 mt-1">
+              Make sure everything looks good before publishing.
+            </Text>
+          </View>
+
+          {/* Basic Info */}
+          <View className="bg-white border border-gray-200 rounded-lg p-4">
+            <Text className="text-sm font-medium text-black/95 mb-2">
+              Basic Information
+            </Text>
+            <Text className="text-lg font-semibold text-black/95 mb-1">
+              {data.title}
+            </Text>
+            <Text className="text-sm text-notion-warm-gray-500 mb-3">
+              {data.description}
+            </Text>
+            <View className="flex-row items-center space-x-2">
+              <Badge variant="pill">{data.category}</Badge>
+              <Badge variant="pill">{data.condition}</Badge>
+            </View>
+            {data.tags.length > 0 && (
+              <View className="flex-row flex-wrap gap-2 mt-3">
+                {data.tags.map((tag) => (
+                  <Badge key={tag} variant="pill">
+                    {tag}
+                  </Badge>
+                ))}
+              </View>
+            )}
+          </View>
+
+          {/* Pricing */}
+          <View className="bg-white border border-gray-200 rounded-lg p-4">
+            <Text className="text-sm font-medium text-black/95 mb-3">
+              Pricing
+            </Text>
+            <View className="space-y-2">
+              {enabledPricing.map((pricing) => (
+                <View
+                  key={pricing.period}
+                  className="flex-row items-center justify-between"
+                >
+                  <Text className="text-sm text-black/95">
+                    {pricing.period}
+                  </Text>
+                  <View className="flex-row items-center">
+                    <DollarSign size={14} color="#7c3aed" />
+                    <Text className="text-sm font-medium text-notion-purple">
+                      {pricing.rate?.toFixed(2)}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          {/* Photos */}
+          <View className="bg-white border border-gray-200 rounded-lg p-4">
+            <Text className="text-sm font-medium text-black/95 mb-3">
+              Photos ({data.images.length})
+            </Text>
+            {data.images.length > 0 ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                <View className="flex-row space-x-2">
+                  {data.images.map((image) => (
+                    <Image
+                      key={image.id}
+                      source={{ uri: image.uri }}
+                      className="w-16 h-16 rounded-lg"
+                    />
+                  ))}
+                </View>
+              </ScrollView>
+            ) : (
+              <Text className="text-sm text-notion-warm-gray-500">
+                No photos uploaded
+              </Text>
+            )}
+          </View>
+
+          {/* Location */}
+          <View className="bg-white border border-gray-200 rounded-lg p-4">
+            <Text className="text-sm font-medium text-black/95 mb-2">
+              Pickup Location
+            </Text>
+            {data.location ? (
+              <View className="flex-row items-start space-x-2">
+                <MapPin size={16} color="#7c3aed" className="mt-0.5" />
+                <Text className="text-sm text-notion-warm-gray-500 flex-1">
+                  {data.location.address}
+                </Text>
+              </View>
+            ) : (
+              <Text className="text-sm text-notion-warm-gray-500">
+                No location set
+              </Text>
+            )}
+          </View>
+        </View>
+      </ScrollView>
+
+      <View className="px-6 py-4 border-t border-gray-200 bg-white">
+        <View className="flex-row space-x-3">
+          <Button
+            variant="outline"
+            onPress={onPrev}
+            className="flex-1"
+            disabled={isSubmitting}
+          >
+            Back
+          </Button>
+          <Button onPress={onSubmit} disabled={isSubmitting} className="flex-1">
+            {isSubmitting ? "Publishing..." : "Publish Listing"}
+          </Button>
+        </View>
+      </View>
+    </View>
+  );
+}

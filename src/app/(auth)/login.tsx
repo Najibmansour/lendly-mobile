@@ -104,7 +104,7 @@ export default function LoginScreen() {
           </Button>
           <View className="flex-row justify-center space-x-1">
             <Text className="text-sm text-notion-warm-gray-500">
-              Don't have an account?
+              Don&apos;t have an account?
             </Text>
             <Link href="/(auth)/register" asChild>
               <Text className="text-sm font-medium text-notion-purple underline">
