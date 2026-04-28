@@ -13,8 +13,10 @@ import DraggableFlatList, {
   RenderItemParams,
 } from "react-native-draggable-flatlist";
 import Toast from "react-native-toast-message";
+import { getUploadUrl } from "../../../api/listings";
 import { ListingFormData, UploadedImage } from "../../../types/listing";
 import { Button } from "../../ui/button";
+// import { getUploadUrl } from "../../../api/listings"; // Adjust path if needed
 
 interface PhotosStepProps {
   data: ListingFormData;
@@ -23,7 +25,7 @@ interface PhotosStepProps {
   onPrev: () => void;
 }
 
-const MAX_IMAGES = 7;
+const MAX_IMAGES = 1;
 
 export function PhotosStep({
   data,
@@ -31,7 +33,8 @@ export function PhotosStep({
   onNext,
   onPrev,
 }: PhotosStepProps) {
-  const [uploading, setUploading] = useState(false);
+  const [activeUploads, setActiveUploads] = useState(0);
+  const uploading = activeUploads > 0;
 
   const requestPermissions = async () => {
     const { status: cameraStatus } =
@@ -50,8 +53,34 @@ export function PhotosStep({
     return true;
   };
 
+  const getFileExtension = (
+    fileName: string | null | undefined,
+    uri: string,
+  ) => {
+    const nameExtension = fileName?.split(".").pop()?.toLowerCase();
+    if (nameExtension) return nameExtension;
+
+    const uriExtension = uri.split(".").pop()?.toLowerCase();
+    if (uriExtension && uriExtension.length <= 5) return uriExtension;
+
+    return "jpg";
+  };
+
+  const getMimeType = (
+    fileType: string | null | undefined,
+    extension: string,
+  ) => {
+    if (fileType?.includes("/")) return fileType;
+    if (extension === "jpg") return "image/jpeg";
+    return `image/${extension}`;
+  };
+
   const pickImage = async (fromCamera: boolean = false) => {
     if (data.images.length >= MAX_IMAGES) {
+      console.warn("[PhotosStep] pickImage blocked, max images reached", {
+        currentCount: data.images.length,
+        max: MAX_IMAGES,
+      });
       Toast.show({
         type: "error",
         text1: "Maximum images reached",
@@ -73,6 +102,8 @@ export function PhotosStep({
       aspect: fromCamera ? [4, 3] : undefined,
     };
 
+    console.debug("[PhotosStep] pickImage options", { fromCamera, options });
+
     let result;
     if (fromCamera) {
       result = await ImagePicker.launchCameraAsync(options);
@@ -80,52 +111,87 @@ export function PhotosStep({
       result = await ImagePicker.launchImageLibraryAsync(options);
     }
 
-    if (!result.canceled && result.assets?.length) {
-      const selectedAssets = result.assets.slice(0, availableSlots);
-      const newImages: UploadedImage[] = selectedAssets.map((asset, index) => ({
+    if (result.canceled) {
+      console.debug("[PhotosStep] pickImage canceled");
+      return;
+    }
+
+    if (!result.assets?.length) {
+      console.warn("[PhotosStep] pickImage finished with no assets", {
+        result,
+      });
+      return;
+    }
+
+    const selectedAssets = result.assets.slice(0, availableSlots);
+    const newImages: UploadedImage[] = selectedAssets.map((asset, index) => {
+      const extension = getFileExtension(asset.fileName, asset.uri);
+      return {
         id: `${Date.now()}-${index}`,
         uri: asset.uri,
+        fileType: getMimeType(asset.type, extension),
+        fileName: asset.fileName || `image-${Date.now()}-${index}.${extension}`,
         uploading: true,
-      }));
+      };
+    });
 
-      const updatedImages = [...data.images, ...newImages];
-      onUpdate({ images: updatedImages });
+    const updatedImages = [...data.images, ...newImages];
+    onUpdate({ images: updatedImages });
 
-      await Promise.all(
-        newImages.map((image) => uploadImage(image, updatedImages)),
-      );
-    }
+    await Promise.all(
+      newImages.map((image) => uploadImage(image, updatedImages)),
+    );
   };
 
   const uploadImage = async (
     image: UploadedImage,
     currentImages: UploadedImage[],
   ) => {
+    setActiveUploads((count) => count + 1);
+    console.debug("[PhotosStep] uploadImage start", { image });
+
     try {
-      setUploading(true);
+      const extension = getFileExtension(image.fileName, image.uri);
+      const { signedUrl, publicUrl, key } = await getUploadUrl({
+        fileType: "image",
+        extension,
+        folder: "lendly-listings",
+      });
 
-      // Simulate upload delay
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      console.debug("[PhotosStep] uploadImage got upload url", {
+        signedUrl,
+        publicUrl,
+        key,
+        extension,
+      });
 
-      // In real app, upload to Cloudflare R2
-      // const formData = new FormData();
-      // formData.append('file', {
-      //   uri: image.uri,
-      //   type: 'image/jpeg',
-      //   name: 'image.jpg',
-      // });
+      const fileBlob = await fetch(image.uri).then((res) => res.blob());
+      const uploadHeaders: Record<string, string> = {};
+      if (image.fileType) {
+        uploadHeaders["Content-Type"] = image.fileType;
+      }
 
-      // const response = await fetch('/api/upload', {
-      //   method: 'POST',
-      //   body: formData,
-      // });
+      const response = await fetch(signedUrl, {
+        method: "PUT",
+        body: fileBlob,
+        headers: uploadHeaders,
+      });
 
-      // const result = await response.json();
+      console.debug("[PhotosStep] uploadImage response", {
+        status: response.status,
+        statusText: response.statusText,
+      });
 
-      // Simulate success
+      if (!response.ok) {
+        const responseText = await response.text();
+        const errorMessage = `Upload failed with status ${response.status}: ${responseText}`;
+        console.error("[PhotosStep] uploadImage failed", errorMessage);
+        throw new Error(errorMessage);
+      }
+
       const uploadedImage = {
         ...image,
-        url: `https://example.com/uploaded-${image.id}.jpg`, // In real app: result.url
+        url: publicUrl,
         uploading: false,
       };
 
@@ -134,30 +200,30 @@ export function PhotosStep({
       );
       onUpdate({ images: updatedImages });
 
+      console.debug("[PhotosStep] uploadImage success", { uploadedImage });
       Toast.show({
         type: "success",
         text1: "Image uploaded",
         text2: "Image uploaded successfully!",
       });
     } catch (error) {
+      console.error("[PhotosStep] uploadImage error", error);
       const errorImage = {
         ...image,
         uploading: false,
         error: "Upload failed. Tap to retry.",
       };
-
       const updatedImages = currentImages.map((img) =>
         img.id === image.id ? errorImage : img,
       );
       onUpdate({ images: updatedImages });
-
       Toast.show({
         type: "error",
         text1: "Upload failed",
-        text2: "Please try again.",
+        text2: error instanceof Error ? error.message : "Please try again.",
       });
     } finally {
-      setUploading(false);
+      setActiveUploads((count) => Math.max(0, count - 1));
     }
   };
 

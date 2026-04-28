@@ -3,11 +3,11 @@ import { useRouter } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { useEffect, useState } from "react";
 import {
-    KeyboardAvoidingView,
-    Platform,
-    SafeAreaView,
-    Text,
-    View,
+  KeyboardAvoidingView,
+  Platform,
+  SafeAreaView,
+  Text,
+  View,
 } from "react-native";
 import Toast from "react-native-toast-message";
 import { createListing } from "../api/listings";
@@ -46,10 +46,10 @@ export default function ListItemScreen() {
   useEffect(() => {
     const loadDraft = async () => {
       try {
-        const draft = await SecureStore.getItemAsync(STORAGE_KEY);
-        if (draft) {
-          setFormData(JSON.parse(draft));
-        }
+        // const draft = await SecureStore.getItemAsync(STORAGE_KEY);
+        // if (draft) {
+        //   setFormData(JSON.parse(draft));
+        // }
       } catch (error) {
         console.error("Failed to load draft:", error);
       }

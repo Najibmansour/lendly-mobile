@@ -30,6 +30,8 @@ export interface UploadedImage {
   url?: string; // After upload
   uploading?: boolean;
   error?: string;
+  fileType?: string;
+  fileName?: string;
 }
 
 export type ListingStep = 1 | 2 | 3 | 4 | 5;

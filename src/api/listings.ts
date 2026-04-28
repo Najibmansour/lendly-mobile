@@ -78,3 +78,43 @@ export const removeAvailabilityBlock = async (
 ): Promise<void> => {
   await apiClient.delete(`/listings/${id}/availability/blocks/${blockId}`);
 };
+
+export type UploadUrlRequest = {
+  fileType: "image" | "video" | "document";
+  extension?: string;
+  folder?: string;
+};
+
+export type UploadUrlResponse = {
+  signedUrl: string;
+  publicUrl: string;
+  key: string;
+};
+
+export const getUploadUrl = async ({
+  fileType,
+  extension,
+  folder,
+}: UploadUrlRequest): Promise<UploadUrlResponse> => {
+  console.debug("[Listings API] getUploadUrl request", {
+    fileType,
+    extension,
+    folder,
+  });
+  try {
+    const response = await apiClient.post<UploadUrlResponse>(
+      "/api/upload-url",
+      {
+        fileType,
+        extension,
+        folder,
+      },
+    );
+
+    console.debug("[Listings API] getUploadUrl response", response.data);
+    return response.data;
+  } catch (error) {
+    console.error("[Listings API] getUploadUrl error", error);
+    throw error;
+  }
+};
