@@ -35,11 +35,11 @@ export const toUtcIso = (dateString: string, endOfDay = false): string =>
   toUtcDate(dateString, endOfDay).toISOString();
 
 const formatRate = (value: number | undefined): string =>
-  typeof value === "number" && !Number.isNaN(value)
-    ? value.toFixed(2)
-    : "0.00";
+  typeof value === "number" && !Number.isNaN(value) ? value.toFixed(2) : "0.00";
 
-const normalizeRate = (value: number | string | null | undefined): number | undefined => {
+const normalizeRate = (
+  value: number | string | null | undefined,
+): number | undefined => {
   if (typeof value === "number") {
     return Number.isFinite(value) ? value : undefined;
   }
@@ -71,7 +71,8 @@ export const calculateBookingPreview = (
   const dailyRate = normalizeRate(listing.dailyRate ?? listing.pricePerDay);
   const weeklyRate = normalizeRate(listing.weeklyRate);
 
-  if (hourlyRate == null && dailyRate == null && weeklyRate == null) return null;
+  if (hourlyRate == null && dailyRate == null && weeklyRate == null)
+    return null;
 
   type Candidate = {
     unit: BookingPricingUnit;
@@ -91,7 +92,9 @@ export const calculateBookingPreview = (
       quantity: hours,
       rate: hourlyRate,
       subtotal: hours * hourlyRate,
-      breakdown: [`${hours} ${hours === 1 ? "hour" : "hours"} × $${formatRate(hourlyRate)}/hour`],
+      breakdown: [
+        `${hours} ${hours === 1 ? "hour" : "hours"} × $${formatRate(hourlyRate)}/hour`,
+      ],
     });
   }
 
@@ -102,7 +105,9 @@ export const calculateBookingPreview = (
       quantity: days,
       rate: dailyRate,
       subtotal: days * dailyRate,
-      breakdown: [`${days} ${days === 1 ? "day" : "days"} × $${formatRate(dailyRate)}/day`],
+      breakdown: [
+        `${days} ${days === 1 ? "day" : "days"} × $${formatRate(dailyRate)}/day`,
+      ],
     });
   }
 
@@ -112,19 +117,24 @@ export const calculateBookingPreview = (
     const remainderHours = remainderDays * 24;
 
     if (fullWeeks > 0 && remainderDays > 0) {
-      const remainderOptions: Array<{ subtotal: number; breakdown: string[] }> = [];
+      const remainderOptions: Array<{ subtotal: number; breakdown: string[] }> =
+        [];
 
       if (dailyRate != null) {
         remainderOptions.push({
           subtotal: remainderDays * dailyRate,
-          breakdown: [`${remainderDays} ${remainderDays === 1 ? "day" : "days"} × $${formatRate(dailyRate)}/day`],
+          breakdown: [
+            `${remainderDays} ${remainderDays === 1 ? "day" : "days"} × $${formatRate(dailyRate)}/day`,
+          ],
         });
       }
 
       if (hourlyRate != null) {
         remainderOptions.push({
           subtotal: remainderHours * hourlyRate,
-          breakdown: [`${remainderHours} ${remainderHours === 1 ? "hour" : "hours"} × $${formatRate(hourlyRate)}/hour`],
+          breakdown: [
+            `${remainderHours} ${remainderHours === 1 ? "hour" : "hours"} × $${formatRate(hourlyRate)}/hour`,
+          ],
         });
       }
 
@@ -152,7 +162,9 @@ export const calculateBookingPreview = (
       quantity: weeks,
       rate: weeklyRate,
       subtotal: weeks * weeklyRate,
-      breakdown: [`${weeks} ${weeks === 1 ? "week" : "weeks"} × $${formatRate(weeklyRate)}/week`],
+      breakdown: [
+        `${weeks} ${weeks === 1 ? "week" : "weeks"} × $${formatRate(weeklyRate)}/week`,
+      ],
     });
   }
 

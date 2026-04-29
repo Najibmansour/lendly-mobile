@@ -8,9 +8,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { createBooking } from "../../api/bookings";
 import { getAvailability, getListing } from "../../api/listings";
 import { createQuote } from "../../api/quotes";
-import { calculateBookingPreview, hasListingRates, toUtcIso, toUtcDate } from "../../lib/booking";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardTitle } from "../../components/ui/card";
+import {
+    calculateBookingPreview,
+    hasListingRates,
+    toUtcDate,
+    toUtcIso,
+} from "../../lib/booking";
 
 export default function BookListingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -42,13 +47,19 @@ export default function BookListingScreen() {
 
   const formatBookingError = (error: any) => {
     const response = error?.response;
-    const message = response?.data?.message || error?.message || "Connection error. Please try again.";
+    const message =
+      response?.data?.message ||
+      error?.message ||
+      "Connection error. Please try again.";
 
     if (response?.status === 401) {
       return "Please log in to make a booking";
     }
 
-    if (message?.toLowerCase().includes("no rates") || message?.toLowerCase().includes("pricing set")) {
+    if (
+      message?.toLowerCase().includes("no rates") ||
+      message?.toLowerCase().includes("pricing set")
+    ) {
       return "This listing cannot be booked at the moment (no pricing set)";
     }
 
@@ -56,11 +67,17 @@ export default function BookListingScreen() {
       return "These dates are not available. Blocked dates overlap with your selection.";
     }
 
-    if (message?.toLowerCase().includes("already booked") || message?.toLowerCase().includes("accepted booking")) {
+    if (
+      message?.toLowerCase().includes("already booked") ||
+      message?.toLowerCase().includes("accepted booking")
+    ) {
       return "These dates are already booked. Please select different dates.";
     }
 
-    if (response?.status === 400 && message?.toLowerCase().includes("startat must be before endat")) {
+    if (
+      response?.status === 400 &&
+      message?.toLowerCase().includes("startat must be before endat")
+    ) {
       return "Start date must be before end date";
     }
 
@@ -203,12 +220,16 @@ export default function BookListingScreen() {
     }
 
     if (!hasPricing) {
-      setValidationError("This listing cannot be booked at the moment (no pricing set)");
+      setValidationError(
+        "This listing cannot be booked at the moment (no pricing set)",
+      );
       return;
     }
 
     if (blockedOverlap) {
-      setValidationError("These dates are not available. Blocked dates overlap with your selection.");
+      setValidationError(
+        "These dates are not available. Blocked dates overlap with your selection.",
+      );
       return;
     }
 
@@ -264,13 +285,16 @@ export default function BookListingScreen() {
         {blockedOverlap ? (
           <View className="mb-4 rounded-xl border border-yellow-200 bg-yellow-50 p-4">
             <Text className="font-semibold text-yellow-900">
-              These dates are not available. Blocked dates overlap with your selection.
+              These dates are not available. Blocked dates overlap with your
+              selection.
             </Text>
           </View>
         ) : null}
 
         {validationError ? (
-          <Text className="mb-4 text-sm text-destructive">{validationError}</Text>
+          <Text className="mb-4 text-sm text-destructive">
+            {validationError}
+          </Text>
         ) : null}
 
         {bookingError ? (
@@ -279,10 +303,13 @@ export default function BookListingScreen() {
 
         {availability?.length ? (
           <View className="mb-6 rounded-xl border border-red-100 bg-red-50 p-4">
-            <Text className="font-semibold text-red-900 mb-2">Blocked Dates</Text>
+            <Text className="font-semibold text-red-900 mb-2">
+              Blocked Dates
+            </Text>
             {availability.map((block) => (
               <Text key={block.id} className="text-sm text-red-900">
-                {format(parseISO(block.startDate), "MMM d, yyyy")} — {format(parseISO(block.endDate), "MMM d, yyyy")}
+                {format(parseISO(block.startDate), "MMM d, yyyy")} —{" "}
+                {format(parseISO(block.endDate), "MMM d, yyyy")}
               </Text>
             ))}
           </View>
@@ -306,7 +333,9 @@ export default function BookListingScreen() {
               </View>
               <View className="flex-row justify-between">
                 <Text className="text-notion-warm-gray-500">Service Fee</Text>
-                <Text className="text-black/95">${bookingPreview.serviceFee.toFixed(2)}</Text>
+                <Text className="text-black/95">
+                  ${bookingPreview.serviceFee.toFixed(2)}
+                </Text>
               </View>
               <View className="h-[1px] bg-black/10 my-2" />
               <View className="flex-row justify-between">
@@ -323,7 +352,14 @@ export default function BookListingScreen() {
         <Button
           onPress={handleBook}
           className="w-full"
-          disabled={!startDate || !endDate || isBookingLoading || !hasPricing || blockedOverlap || !bookingPreview}
+          disabled={
+            !startDate ||
+            !endDate ||
+            isBookingLoading ||
+            !hasPricing ||
+            blockedOverlap ||
+            !bookingPreview
+          }
         >
           {isBookingLoading ? "Sending Request..." : "Request to Book"}
         </Button>

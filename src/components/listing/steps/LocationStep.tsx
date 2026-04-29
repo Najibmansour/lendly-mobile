@@ -1,4 +1,3 @@
-import locations from "../../../data/locations.json";
 import * as Location from "expo-location";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -10,6 +9,7 @@ import {
   View,
 } from "react-native";
 import Toast from "react-native-toast-message";
+import locations from "../../../data/locations.json";
 import { ListingFormData } from "../../../types/listing";
 import { Button } from "../../ui/button";
 
@@ -258,7 +258,9 @@ export function LocationStep({
                     {selectedCity ? selectedCity.city : "Select a city"}
                   </Text>
                   <Text className="text-sm text-notion-warm-gray-500 mt-1">
-                    {selectedCity ? selectedCity.country : "Tap to choose a city"}
+                    {selectedCity
+                      ? selectedCity.country
+                      : "Tap to choose a city"}
                   </Text>
                 </View>
                 <Text className="text-sm text-notion-warm-gray-500">
@@ -332,7 +334,8 @@ export function LocationStep({
                   Use my location
                 </Text>
                 <Text className="text-sm text-notion-warm-gray-500 mt-1">
-                  Select the closest city in the dataset using your current position.
+                  Select the closest city in the dataset using your current
+                  position.
                 </Text>
               </View>
               <View className="rounded-full border border-gray-200 bg-white px-3 py-1">
