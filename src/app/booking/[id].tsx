@@ -71,6 +71,15 @@ export default function BookingDetailsScreen() {
 
   const isOwnerDerived = booking.listing?.ownerId === user?.id;
 
+  const formatBookingDate = (date?: string, dateFormat = "MMM d") => {
+    if (!date) return "Unknown date";
+    try {
+      return format(parseISO(date), dateFormat);
+    } catch {
+      return "Invalid date";
+    }
+  };
+
   const getStatusVariant = (status: string) => {
     switch (status) {
       case "pending":
@@ -105,8 +114,8 @@ export default function BookingDetailsScreen() {
             <View className="flex-row justify-between py-2 border-b border-black/10">
               <Text className="text-notion-warm-gray-500">Dates</Text>
               <Text className="text-black/95">
-                {format(parseISO(booking.startDate), "MMM d")} -{" "}
-                {format(parseISO(booking.endDate), "MMM d, yyyy")}
+                {formatBookingDate(booking.startDate, "MMM d")} -{" "}
+                {formatBookingDate(booking.endDate, "MMM d, yyyy")}
               </Text>
             </View>
             <View className="flex-row justify-between py-2 border-b border-black/10">

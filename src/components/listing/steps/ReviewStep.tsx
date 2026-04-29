@@ -121,7 +121,9 @@ export function ReviewStep({
               <View className="flex-row items-start space-x-2">
                 <MapPin size={16} color="#7c3aed" className="mt-0.5" />
                 <Text className="text-sm text-notion-warm-gray-500 flex-1">
-                  {data.location.address}
+                  {data.location.area
+                    ? `${data.location.area}, ${data.location.city}`
+                    : `${data.location.city}, ${data.location.country}`}
                 </Text>
               </View>
             ) : (

@@ -1,32 +1,84 @@
-import { MapPin, Navigation } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import locations from "../../../data/locations.json";
+import * as Location from "expo-location";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-    Alert,
-    Platform,
-    ScrollView,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  Platform,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import Toast from "react-native-toast-message";
 import { ListingFormData } from "../../../types/listing";
 import { Button } from "../../ui/button";
 
-// Conditionally import Mapbox only for native platforms
-let MapboxGL: any = null;
-let Location: any = null;
+type LocationOption = {
+  country: string;
+  city: string;
+  latitude: number;
+  longitude: number;
+  areas: string[];
+};
 
-if (Platform.OS !== "web") {
-  try {
-    MapboxGL = require("@rnmapbox/maps");
-    Location = require("expo-location");
-    // Set your Mapbox access token
-    MapboxGL?.setAccessToken("YOUR_MAPBOX_ACCESS_TOKEN");
-  } catch (e) {
-    console.warn("Mapbox not available");
+type StructuredLocation = Extract<ListingFormData["location"], object>;
+
+const LOCATIONS = locations as LocationOption[];
+
+const buildLocationAddress = (
+  location: LocationOption,
+  area: string | null,
+) => {
+  if (area) {
+    return `${area}, ${location.city}`;
   }
-}
+  return `${location.city}, ${location.country}`;
+};
+
+const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+
+const getDistanceKm = (
+  fromLat: number,
+  fromLng: number,
+  toLat: number,
+  toLng: number,
+) => {
+  const earthRadiusKm = 6371;
+  const dLat = toRadians(toLat - fromLat);
+  const dLng = toRadians(toLng - fromLng);
+  const lat1 = toRadians(fromLat);
+  const lat2 = toRadians(toLat);
+
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.sin(dLng / 2) * Math.sin(dLng / 2) * Math.cos(lat1) * Math.cos(lat2);
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return earthRadiusKm * c;
+};
+
+const findClosestLocation = (coords: {
+  latitude: number;
+  longitude: number;
+}) => {
+  return LOCATIONS.reduce<LocationOption>((closest, location) => {
+    const distance = getDistanceKm(
+      coords.latitude,
+      coords.longitude,
+      location.latitude,
+      location.longitude,
+    );
+
+    const closestDistance = getDistanceKm(
+      coords.latitude,
+      coords.longitude,
+      closest.latitude,
+      closest.longitude,
+    );
+
+    return distance < closestDistance ? location : closest;
+  }, LOCATIONS[0]);
+};
 
 interface LocationStepProps {
   data: ListingFormData;
@@ -35,276 +87,151 @@ interface LocationStepProps {
   onPrev: () => void;
 }
 
+const buildValues = (
+  city: LocationOption,
+  area: string | null,
+): StructuredLocation => ({
+  country: city.country,
+  city: city.city,
+  area,
+  latitude: city.latitude,
+  longitude: city.longitude,
+  address: buildLocationAddress(city, area),
+});
+
 export function LocationStep({
   data,
   onUpdate,
   onNext,
   onPrev,
 }: LocationStepProps) {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<any[]>([]);
-  const [selectedLocation, setSelectedLocation] = useState(data.location);
-  const [loading, setLoading] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [selectedCity, setSelectedCity] = useState<LocationOption | null>(null);
+  const [selectedArea, setSelectedArea] = useState<string | null>(null);
+  const [loadingLocation, setLoadingLocation] = useState(false);
 
   useEffect(() => {
-    if (data.location) {
-      setSelectedLocation(data.location);
+    const existingLocation = data.location;
+    if (!existingLocation) {
+      return;
+    }
+
+    const matchedCity = LOCATIONS.find(
+      (item) =>
+        item.city === existingLocation.city &&
+        item.country === existingLocation.country,
+    );
+
+    if (matchedCity) {
+      setSelectedCity(matchedCity);
+      setSelectedArea(existingLocation.area ?? null);
     }
   }, [data.location]);
 
-  const requestLocationPermission = async () => {
-    if (Platform.OS === "web") return true; // Web doesn't need permission for geolocation
-    if (!Location) return false;
+  const updateSelectedLocation = useCallback(
+    (city: LocationOption, area: string | null) => {
+      onUpdate({
+        location: buildValues(city, area),
+      });
+    },
+    [onUpdate],
+  );
+
+  const handleCitySelect = useCallback(
+    (city: LocationOption) => {
+      setSelectedArea(null);
+      setSelectedCity(city);
+      setDropdownOpen(false);
+      updateSelectedLocation(city, null);
+    },
+    [updateSelectedLocation],
+  );
+
+  const handleAreaSelect = useCallback(
+    (area: string) => {
+      if (!selectedCity) {
+        return;
+      }
+
+      setSelectedArea(area);
+      updateSelectedLocation(selectedCity, area);
+    },
+    [selectedCity, updateSelectedLocation],
+  );
+
+  const requestLocationPermission = useCallback(async () => {
+    if (Platform.OS === "web") {
+      return false;
+    }
 
     const { status } = await Location.requestForegroundPermissionsAsync();
     if (status !== "granted") {
       Alert.alert(
-        "Location Permission",
-        "Location permission is required to use current location.",
+        "Location permission",
+        "Allow location access so we can choose the closest city for you.",
         [{ text: "OK" }],
       );
       return false;
     }
+
     return true;
-  };
+  }, []);
 
-  const getCurrentLocation = async () => {
+  const handleUseMyLocation = useCallback(async () => {
+    if (Platform.OS === "web") {
+      Alert.alert(
+        "Current location unavailable",
+        "This feature is only available on mobile devices.",
+      );
+      return;
+    }
+
     const hasPermission = await requestLocationPermission();
-    if (!hasPermission) return;
+    if (!hasPermission) {
+      return;
+    }
 
-    setLoading(true);
+    setLoadingLocation(true);
     try {
-      let location;
-      if (Platform.OS === "web") {
-        // Use web geolocation API
-        location = await new Promise((resolve, reject) => {
-          navigator.geolocation.getCurrentPosition(
-            (position) =>
-              resolve({
-                coords: {
-                  latitude: position.coords.latitude,
-                  longitude: position.coords.longitude,
-                },
-              }),
-            reject,
-            { enableHighAccuracy: true, timeout: 10000 },
-          );
-        });
-      } else {
-        // Use Expo Location for native
-        location = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.High,
-        });
-      }
+      const position = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
 
-      const { latitude, longitude } = location.coords;
+      const nearestCity = findClosestLocation({
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+      });
 
-      // Reverse geocode to get address
-      const address = await reverseGeocode(latitude, longitude);
-
-      const newLocation = {
-        latitude,
-        longitude,
-        address: address || `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`,
-      };
-
-      setSelectedLocation(newLocation);
-      onUpdate({ location: newLocation });
+      setSelectedCity(nearestCity);
+      setSelectedArea(null);
+      setDropdownOpen(false);
+      updateSelectedLocation(nearestCity, null);
 
       Toast.show({
         type: "success",
-        text1: "Location set",
-        text2: "Current location has been set.",
+        text1: "Nearest city selected",
+        text2: `${nearestCity.city}, ${nearestCity.country}`,
       });
     } catch (error) {
       Toast.show({
         type: "error",
-        text1: "Location Error",
-        text2: "Failed to get current location.",
+        text1: "Unable to access location",
+        text2: "Try again or choose a city manually.",
       });
     } finally {
-      setLoading(false);
+      setLoadingLocation(false);
     }
-  };
+  }, [requestLocationPermission, updateSelectedLocation]);
 
-  const reverseGeocode = async (
-    lat: number,
-    lon: number,
-  ): Promise<string | null> => {
-    try {
-      // For web, we could use a geocoding service, but for simplicity, return coordinates
-      if (Platform.OS === "web") {
-        return `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
-      }
-
-      // For native, use Mapbox if available
-      if (MapboxGL) {
-        // In real app, use Mapbox Geocoding API
-        // const response = await fetch(
-        //   `https://api.mapbox.com/geocoding/v5/mapbox.places/${lon},${lat}.json?access_token=${MAPBOX_ACCESS_TOKEN}`
-        // );
-        // const data = await response.json();
-        // return data.features[0]?.place_name || null;
-      }
-
-      // Simulate reverse geocoding
-      return `Sample Address, City, Country`;
-    } catch (error) {
+  const selectedLocation = useMemo(() => {
+    if (!selectedCity) {
       return null;
     }
-  };
 
-  const searchPlaces = async (query: string) => {
-    if (query.length < 3) {
-      setSearchResults([]);
-      return;
-    }
+    return buildValues(selectedCity, selectedArea);
+  }, [selectedArea, selectedCity]);
 
-    try {
-      if (Platform.OS === "web") {
-        // For web, we could use Google Places API or similar
-        // For now, simulate search results
-        setSearchResults([
-          {
-            id: "1",
-            place_name: "Sample Location 1",
-            center: [-74.006, 40.7128],
-          },
-          {
-            id: "2",
-            place_name: "Sample Location 2",
-            center: [-87.6298, 41.8781],
-          },
-        ]);
-      } else if (MapboxGL) {
-        // In real app, use Mapbox Geocoding API
-        // const response = await fetch(
-        //   `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?access_token=${MAPBOX_ACCESS_TOKEN}&limit=5`
-        // );
-        // const data = await response.json();
-        // setSearchResults(data.features || []);
-
-        // Simulate search results
-        setSearchResults([
-          {
-            id: "1",
-            place_name: "Sample Location 1",
-            center: [-74.006, 40.7128],
-          },
-          {
-            id: "2",
-            place_name: "Sample Location 2",
-            center: [-87.6298, 41.8781],
-          },
-        ]);
-      }
-    } catch (error) {
-      console.error("Search error:", error);
-      setSearchResults([]);
-    }
-  };
-
-  const selectPlace = (place: any) => {
-    const [longitude, latitude] = place.center;
-    const newLocation = {
-      latitude,
-      longitude,
-      address: place.place_name,
-    };
-
-    setSelectedLocation(newLocation);
-    onUpdate({ location: newLocation });
-    setSearchQuery("");
-    setSearchResults([]);
-  };
-
-  const handleMapPress = (event: any) => {
-    if (Platform.OS === "web") return; // No map on web
-
-    const { geometry } = event;
-    const [longitude, latitude] = geometry.coordinates;
-
-    // Reverse geocode the tapped location
-    reverseGeocode(latitude, longitude).then((address) => {
-      const newLocation = {
-        latitude,
-        longitude,
-        address: address || `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`,
-      };
-
-      setSelectedLocation(newLocation);
-      onUpdate({ location: newLocation });
-    });
-  };
-
-  useEffect(() => {
-    const debounceTimer = setTimeout(() => {
-      searchPlaces(searchQuery);
-    }, 300);
-
-    return () => clearTimeout(debounceTimer);
-  }, [searchQuery]);
-
-  const renderMap = () => {
-    if (Platform.OS === "web") {
-      // For web, show a placeholder or simple map
-      return (
-        <View className="h-64 rounded-lg overflow-hidden border border-gray-200 bg-gray-100 items-center justify-center">
-          <MapPin size={48} color="#7c3aed" />
-          <Text className="text-notion-warm-gray-500 mt-2">
-            Map not available on web
-          </Text>
-          <Text className="text-sm text-notion-warm-gray-300 text-center px-4">
-            Use the address search above to set your location
-          </Text>
-        </View>
-      );
-    }
-
-    // Native map implementation
-    if (!MapboxGL) {
-      return (
-        <View className="h-64 rounded-lg overflow-hidden border border-gray-200 bg-gray-100 items-center justify-center">
-          <MapPin size={48} color="#7c3aed" />
-          <Text className="text-notion-warm-gray-500 mt-2">
-            Map not available
-          </Text>
-        </View>
-      );
-    }
-
-    return (
-      <View className="h-64 rounded-lg overflow-hidden border border-gray-200">
-        <MapboxGL.MapView
-          style={{ flex: 1 }}
-          onPress={handleMapPress}
-          styleURL={MapboxGL.StyleURL.Street}
-        >
-          <MapboxGL.Camera
-            centerCoordinate={
-              selectedLocation
-                ? [selectedLocation.longitude, selectedLocation.latitude]
-                : [-74.006, 40.7128] // Default to NYC
-            }
-            zoomLevel={12}
-          />
-          {selectedLocation && (
-            <MapboxGL.PointAnnotation
-              id="selected-location"
-              coordinate={[
-                selectedLocation.longitude,
-                selectedLocation.latitude,
-              ]}
-            >
-              <View className="w-8 h-8 bg-notion-purple rounded-full items-center justify-center border-2 border-white">
-                <MapPin size={16} color="white" />
-              </View>
-            </MapboxGL.PointAnnotation>
-          )}
-        </MapboxGL.MapView>
-      </View>
-    );
-  };
+  const cityHasAreas = selectedCity?.areas.length > 0;
 
   return (
     <View className="flex-1">
@@ -312,59 +239,123 @@ export function LocationStep({
         <View className="px-6 py-6 space-y-6">
           <View>
             <Text className="text-lg font-semibold text-black/95">
-              Set pickup location
+              Choose pickup city
             </Text>
             <Text className="text-sm text-notion-warm-gray-500 mt-1">
-              Where can renters pick up your item?
+              Pick a city first, then refine the pin if you want.
             </Text>
           </View>
 
-          {/* Current Location Button */}
-          <TouchableOpacity
-            onPress={getCurrentLocation}
-            disabled={loading}
-            className="flex-row items-center bg-notion-badge-bg border border-notion-purple/20 rounded-lg p-4"
-          >
-            <Navigation size={20} color="#7c3aed" />
-            <Text className="text-notion-purple font-medium ml-3">
-              {loading ? "Getting location..." : "Use current location"}
-            </Text>
-          </TouchableOpacity>
+          <View className="space-y-3">
+            <Text className="text-sm font-medium text-black/95">City</Text>
+            <TouchableOpacity
+              onPress={() => setDropdownOpen((prev) => !prev)}
+              className="rounded-2xl border border-gray-200 bg-white px-4 py-4"
+            >
+              <View className="flex-row items-center justify-between">
+                <View>
+                  <Text className="text-base font-semibold text-black/95">
+                    {selectedCity ? selectedCity.city : "Select a city"}
+                  </Text>
+                  <Text className="text-sm text-notion-warm-gray-500 mt-1">
+                    {selectedCity ? selectedCity.country : "Tap to choose a city"}
+                  </Text>
+                </View>
+                <Text className="text-sm text-notion-warm-gray-500">
+                  {dropdownOpen ? "▲" : "▼"}
+                </Text>
+              </View>
+            </TouchableOpacity>
 
-          {/* Search Input */}
-          <View className="relative">
-            <TextInput
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholder="Search for a location..."
-              className="border border-gray-200 rounded-lg px-4 py-3 text-black/95"
-              style={{ fontSize: 16 }}
-            />
-            {searchResults.length > 0 && (
-              <View className="absolute top-full left-0 right-0 bg-white border border-gray-200 rounded-lg mt-1 z-10 max-h-48">
-                <ScrollView>
-                  {searchResults.map((result) => (
-                    <TouchableOpacity
-                      key={result.id}
-                      onPress={() => selectPlace(result)}
-                      className="px-4 py-3 border-b border-gray-100 last:border-b-0"
-                    >
-                      <Text className="text-black/95">{result.place_name}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
+            {dropdownOpen && (
+              <View className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
+                {LOCATIONS.map((location) => (
+                  <TouchableOpacity
+                    key={`${location.country}-${location.city}`}
+                    onPress={() => handleCitySelect(location)}
+                    className="border-b border-gray-100 px-4 py-4 last:border-b-0"
+                  >
+                    <Text className="text-base font-medium text-black/95">
+                      {location.city}
+                    </Text>
+                    <Text className="text-sm text-notion-warm-gray-500 mt-1">
+                      {location.country}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
               </View>
             )}
           </View>
 
-          {/* Map */}
-          {renderMap()}
+          {selectedCity && cityHasAreas && (
+            <View className="space-y-3">
+              <View>
+                <Text className="text-base font-semibold text-black/95">
+                  Optional area
+                </Text>
+                <Text className="text-sm text-notion-warm-gray-500 mt-1">
+                  Select a neighborhood to make pickup more specific.
+                </Text>
+              </View>
 
-          {/* Selected Address */}
+              <View className="flex-row flex-wrap gap-2">
+                {selectedCity.areas.map((area) => {
+                  const isActive = selectedArea === area;
+                  return (
+                    <TouchableOpacity
+                      key={area}
+                      onPress={() => handleAreaSelect(area)}
+                      className={`rounded-full border px-3 py-2 ${
+                        isActive
+                          ? "border-notion-purple bg-notion-purple/10"
+                          : "border-gray-200 bg-white"
+                      }`}
+                    >
+                      <Text
+                        className={`text-sm ${
+                          isActive ? "text-notion-purple" : "text-black/85"
+                        }`}
+                      >
+                        {area}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
+          <View className="space-y-3">
+            <View className="flex-row items-center justify-between">
+              <View>
+                <Text className="text-base font-semibold text-black/95">
+                  Use my location
+                </Text>
+                <Text className="text-sm text-notion-warm-gray-500 mt-1">
+                  Select the closest city in the dataset using your current position.
+                </Text>
+              </View>
+              <View className="rounded-full border border-gray-200 bg-white px-3 py-1">
+                <Text className="text-xs text-notion-warm-gray-500">
+                  Optional
+                </Text>
+              </View>
+            </View>
+
+            <Button
+              onPress={handleUseMyLocation}
+              disabled={loadingLocation}
+              className="w-full"
+              variant="outline"
+            >
+              {loadingLocation ? "Finding location..." : "Use my location"}
+            </Button>
+          </View>
+
           {selectedLocation && (
-            <View className="bg-notion-warm-white rounded-lg p-4">
+            <View className="rounded-3xl bg-notion-warm-white p-4">
               <Text className="text-sm font-medium text-black/95 mb-1">
-                Selected Location
+                Saved location
               </Text>
               <Text className="text-sm text-notion-warm-gray-500">
                 {selectedLocation.address}
@@ -379,11 +370,7 @@ export function LocationStep({
           <Button variant="outline" onPress={onPrev} className="flex-1">
             Back
           </Button>
-          <Button
-            onPress={onNext}
-            disabled={!selectedLocation}
-            className="flex-1"
-          >
+          <Button onPress={onNext} disabled={!selectedCity} className="flex-1">
             Next: Review
           </Button>
         </View>

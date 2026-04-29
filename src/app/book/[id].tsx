@@ -6,8 +6,9 @@ import { ActivityIndicator, Alert, ScrollView, Text, View } from "react-native";
 import { Calendar, DateData } from "react-native-calendars";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { createBooking } from "../../api/bookings";
-import { getListing } from "../../api/listings";
+import { getAvailability, getListing } from "../../api/listings";
 import { createQuote } from "../../api/quotes";
+import { calculateBookingPreview, hasListingRates, toUtcIso, toUtcDate } from "../../lib/booking";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardTitle } from "../../components/ui/card";
 
@@ -17,6 +18,8 @@ export default function BookListingScreen() {
 
   const [startDate, setStartDate] = useState<string | null>(null);
   const [endDate, setEndDate] = useState<string | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const [bookingError, setBookingError] = useState<string | null>(null);
 
   const { data: listing, isLoading: isLoadingListing } = useQuery({
     queryKey: ["listing", id],
@@ -24,11 +27,51 @@ export default function BookListingScreen() {
     enabled: !!id,
   });
 
-  const {
-    mutate: getQuote,
-    data: quote,
-    isPending: isQuoteLoading,
-  } = useMutation({
+  const { data: availability, isLoading: isLoadingAvailability } = useQuery({
+    queryKey: ["availability", id],
+    queryFn: () => getAvailability(id!),
+    enabled: !!id,
+  });
+
+  const bookingPreview = useMemo(() => {
+    if (!listing || !startDate || !endDate) return null;
+    return calculateBookingPreview(listing, startDate, endDate);
+  }, [listing, startDate, endDate]);
+
+  const hasPricing = hasListingRates(listing);
+
+  const formatBookingError = (error: any) => {
+    const response = error?.response;
+    const message = response?.data?.message || error?.message || "Connection error. Please try again.";
+
+    if (response?.status === 401) {
+      return "Please log in to make a booking";
+    }
+
+    if (message?.toLowerCase().includes("no rates") || message?.toLowerCase().includes("pricing set")) {
+      return "This listing cannot be booked at the moment (no pricing set)";
+    }
+
+    if (message?.toLowerCase().includes("availability block")) {
+      return "These dates are not available. Blocked dates overlap with your selection.";
+    }
+
+    if (message?.toLowerCase().includes("already booked") || message?.toLowerCase().includes("accepted booking")) {
+      return "These dates are already booked. Please select different dates.";
+    }
+
+    if (response?.status === 400 && message?.toLowerCase().includes("startat must be before endat")) {
+      return "Start date must be before end date";
+    }
+
+    if (!response) {
+      return "Connection error. Please try again.";
+    }
+
+    return `Failed to create booking: ${message}`;
+  };
+
+  const { mutate: getQuote } = useMutation({
     mutationFn: createQuote,
   });
 
@@ -40,7 +83,11 @@ export default function BookListingScreen() {
       ]);
     },
     onError: (error: any) => {
-      Alert.alert("Error", error.response?.data?.message || "Failed to book");
+      const message = formatBookingError(error);
+      setBookingError(message);
+      if (error?.response?.status === 401) {
+        router.push("/(auth)/login");
+      }
     },
   });
 
@@ -57,18 +104,53 @@ export default function BookListingScreen() {
     }
   };
 
+  const blockedOverlap = useMemo(() => {
+    if (!availability || !startDate || !endDate) return false;
+
+    const selectionStart = toUtcDate(startDate);
+    const selectionEnd = toUtcDate(endDate, true);
+
+    return availability.some((block) => {
+      const blockStart = parseISO(block.startDate);
+      const blockEnd = parseISO(block.endDate);
+      return blockStart <= selectionEnd && blockEnd >= selectionStart;
+    });
+  }, [availability, startDate, endDate]);
+
   useEffect(() => {
     if (startDate && endDate && id) {
       getQuote({
         listingId: id,
-        startDate,
-        endDate,
+        startAt: toUtcIso(startDate),
+        endAt: toUtcIso(endDate, true),
+        unitPreference: "AUTO",
       });
     }
-  }, [startDate, endDate, id]);
+  }, [startDate, endDate, id, getQuote]);
 
   const markedDates = useMemo(() => {
     let marks: any = {};
+
+    if (availability) {
+      availability.forEach((block) => {
+        let current = parseISO(block.startDate);
+        const blockEnd = parseISO(block.endDate);
+
+        while (current <= blockEnd) {
+          const dateStr = format(current, "yyyy-MM-dd");
+          marks[dateStr] = {
+            disabled: true,
+            disableTouchEvent: true,
+            selected: true,
+            selectedColor: "#fee2e2",
+            color: "#fee2e2",
+            textColor: "#991b1b",
+          };
+          current = addDays(current, 1);
+        }
+      });
+    }
+
     if (startDate) {
       marks[startDate] = {
         startingDay: true,
@@ -93,15 +175,47 @@ export default function BookListingScreen() {
         }
       }
     }
+
     return marks;
-  }, [startDate, endDate]);
+  }, [startDate, endDate, availability]);
 
   const handleBook = () => {
-    if (!startDate || !endDate || !id) return;
+    setValidationError(null);
+    setBookingError(null);
+
+    if (!startDate || !endDate || !id) {
+      setValidationError("Please select a start and end date.");
+      return;
+    }
+
+    if (startDate > endDate) {
+      setValidationError("Start date must be before end date");
+      return;
+    }
+
+    const startUtc = toUtcDate(startDate);
+    const todayUtc = new Date();
+    todayUtc.setUTCHours(0, 0, 0, 0);
+
+    if (startUtc < todayUtc) {
+      setValidationError("Please select a future date");
+      return;
+    }
+
+    if (!hasPricing) {
+      setValidationError("This listing cannot be booked at the moment (no pricing set)");
+      return;
+    }
+
+    if (blockedOverlap) {
+      setValidationError("These dates are not available. Blocked dates overlap with your selection.");
+      return;
+    }
+
     book({
       listingId: id,
-      startDate,
-      endDate,
+      startAt: toUtcIso(startDate),
+      endAt: toUtcIso(endDate, true),
     });
   };
 
@@ -128,6 +242,7 @@ export default function BookListingScreen() {
             onDayPress={onDayPress}
             markedDates={markedDates}
             markingType={"period"}
+            disableAllTouchEventsForDisabledDays
             theme={{
               todayTextColor: "#7c3aed",
               arrowColor: "#7c3aed",
@@ -138,40 +253,77 @@ export default function BookListingScreen() {
           />
         </View>
 
-        {startDate && endDate && quote && (
+        {!hasPricing && listing ? (
+          <View className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4">
+            <Text className="font-semibold text-red-800">
+              This listing cannot be booked at the moment (no pricing set)
+            </Text>
+          </View>
+        ) : null}
+
+        {blockedOverlap ? (
+          <View className="mb-4 rounded-xl border border-yellow-200 bg-yellow-50 p-4">
+            <Text className="font-semibold text-yellow-900">
+              These dates are not available. Blocked dates overlap with your selection.
+            </Text>
+          </View>
+        ) : null}
+
+        {validationError ? (
+          <Text className="mb-4 text-sm text-destructive">{validationError}</Text>
+        ) : null}
+
+        {bookingError ? (
+          <Text className="mb-4 text-sm text-destructive">{bookingError}</Text>
+        ) : null}
+
+        {availability?.length ? (
+          <View className="mb-6 rounded-xl border border-red-100 bg-red-50 p-4">
+            <Text className="font-semibold text-red-900 mb-2">Blocked Dates</Text>
+            {availability.map((block) => (
+              <Text key={block.id} className="text-sm text-red-900">
+                {format(parseISO(block.startDate), "MMM d, yyyy")} — {format(parseISO(block.endDate), "MMM d, yyyy")}
+              </Text>
+            ))}
+          </View>
+        ) : null}
+
+        {startDate && endDate && bookingPreview ? (
           <Card className="mb-6 bg-notion-warm-white">
             <CardContent className="p-4 space-y-2">
               <CardTitle className="text-lg text-black/95">
                 Price Breakdown
               </CardTitle>
-              <View className="flex-row justify-between">
-                <Text className="text-notion-warm-gray-500">
-                  ${listing?.pricePerDay} x {quote.days} days
-                </Text>
-                <Text className="text-black/95">
-                  ${listing!.pricePerDay * quote.days}
+              <View className="space-y-2">
+                {bookingPreview.breakdown.map((line) => (
+                  <Text key={line} className="text-notion-warm-gray-500">
+                    {line}
+                  </Text>
+                ))}
+                <Text className="text-sm text-muted-foreground">
+                  Best pricing: {bookingPreview.unitLabel}
                 </Text>
               </View>
               <View className="flex-row justify-between">
                 <Text className="text-notion-warm-gray-500">Service Fee</Text>
-                <Text className="text-black/95">${quote.serviceFee}</Text>
+                <Text className="text-black/95">${bookingPreview.serviceFee.toFixed(2)}</Text>
               </View>
               <View className="h-[1px] bg-black/10 my-2" />
               <View className="flex-row justify-between">
-                <Text className="font-bold text-black/95">Total</Text>
+                <Text className="font-bold text-black/95">Estimated Total</Text>
                 <Text className="font-bold text-lg text-notion-purple">
-                  ${quote.totalPrice}
+                  ${bookingPreview.total.toFixed(2)}
                 </Text>
               </View>
             </CardContent>
           </Card>
-        )}
+        ) : null}
       </ScrollView>
       <View className="p-4 border-t border-black/10 bg-white">
         <Button
           onPress={handleBook}
           className="w-full"
-          disabled={!startDate || !endDate || isBookingLoading || !quote}
+          disabled={!startDate || !endDate || isBookingLoading || !hasPricing || blockedOverlap || !bookingPreview}
         >
           {isBookingLoading ? "Sending Request..." : "Request to Book"}
         </Button>

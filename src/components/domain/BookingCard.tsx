@@ -27,6 +27,15 @@ export function BookingCard({ booking, role }: BookingCardProps) {
     }
   };
 
+  const formatBookingDate = (date?: string, dateFormat = "MMM d") => {
+    if (!date) return "Unknown date";
+    try {
+      return format(parseISO(date), dateFormat);
+    } catch {
+      return "Invalid date";
+    }
+  };
+
   return (
     <Link href={`/booking/${booking.id}`} asChild>
       <TouchableOpacity activeOpacity={0.9}>
@@ -38,8 +47,8 @@ export function BookingCard({ booking, role }: BookingCardProps) {
                   {booking.listing?.title || "Unknown Listing"}
                 </Text>
                 <Text className="text-sm text-notion-warm-gray-500">
-                  {format(parseISO(booking.startDate), "MMM d")} -{" "}
-                  {format(parseISO(booking.endDate), "MMM d, yyyy")}
+                  {formatBookingDate(booking.startDate, "MMM d")} -{" "}
+                  {formatBookingDate(booking.endDate, "MMM d, yyyy")}
                 </Text>
               </View>
               <Badge

@@ -44,7 +44,7 @@ apiClient.interceptors.request.use(
     // Ideally we rely on the state-set token, but for safety we can read from store if missing
     // or just rely on the `setAuthToken` helper being called by AuthContext.
     // For specific secure paths, we might want to ensure token is present.
-    debugger;
+
     return config;
   },
   (error) => Promise.reject(error),

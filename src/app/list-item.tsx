@@ -2,13 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { useEffect, useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  SafeAreaView,
-  Text,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { createListing } from "../api/listings";
 import { Stepper } from "../components/listing/Stepper";
@@ -99,6 +94,7 @@ export default function ListItemScreen() {
       router.push("/(tabs)/home");
     },
     onError: (error: any) => {
+      debugger;
       Toast.show({
         type: "error",
         text1: "Error",
@@ -117,20 +113,24 @@ export default function ListItemScreen() {
       condition: formData.condition,
       tags: formData.tags,
       hourlyRate: formData.pricing.hourly.enabled
-        ? formData.pricing.hourly.rate
+        ? (formData.pricing.hourly.rate ?? undefined)
         : undefined,
       dailyRate: formData.pricing.daily.enabled
-        ? formData.pricing.daily.rate
+        ? (formData.pricing.daily.rate ?? undefined)
         : undefined,
       weeklyRate: formData.pricing.weekly.enabled
-        ? formData.pricing.weekly.rate
+        ? (formData.pricing.weekly.rate ?? undefined)
         : undefined,
       images: formData.images.map((img) => img.url).filter(Boolean) as string[],
+      city: formData.location.city,
       latitude: formData.location.latitude,
       longitude: formData.location.longitude,
-      address: formData.location.address,
+      address:
+        formData.location.address ||
+        [formData.location.area, formData.location.city]
+          .filter(Boolean)
+          .join(", "),
     };
-
     submitListing(listingData);
   };
 

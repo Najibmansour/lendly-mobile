@@ -1,0 +1,23 @@
+[
+  {
+    "country": "Lebanon",
+    "city": "Beirut",
+    "latitude": 33.8938,
+    "longitude": 35.5018,
+    "areas": ["Hamra", "Achrafieh", "Verdun"]
+  },
+  {
+    "country": "Lebanon",
+    "city": "Tripoli",
+    "latitude": 34.4367,
+    "longitude": 35.8497,
+    "areas": []
+  },
+  {
+    "country": "France",
+    "city": "Paris",
+    "latitude": 48.8566,
+    "longitude": 2.3522,
+    "areas": ["1st Arrondissement", "5th Arrondissement", "15th Arrondissement"]
+  }
+]

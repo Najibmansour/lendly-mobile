@@ -76,7 +76,7 @@ export default function ListingDetailsScreen() {
                 </View>
             </View>
 
-            <View className="border-t border-border py-4 mb-4">
+            <View className="border-t border-border py-4 mb-4 space-y-3">
                 <View className="flex-row items-center mb-2">
                     <User size={16} className="text-muted-foreground mr-2" color="#888" />
                     <Text className="text-sm font-medium">Owner ID: {listing.ownerId}</Text>
@@ -85,6 +85,26 @@ export default function ListingDetailsScreen() {
                     <Calendar size={16} className="text-muted-foreground mr-2" color="#888" />
                     <Text className="text-sm text-muted-foreground">{listing.category}</Text>
                 </View>
+            </View>
+
+            <View className="border-t border-border py-4 mb-4 space-y-3">
+              <Text className="text-lg font-semibold">Pricing</Text>
+              <View className="space-y-2">
+                {listing.hourlyRate != null ? (
+                  <Text className="text-sm text-foreground">Hourly: ${listing.hourlyRate.toFixed(2)}/hour</Text>
+                ) : null}
+                {(listing.dailyRate != null || listing.pricePerDay != null) ? (
+                  <Text className="text-sm text-foreground">
+                    Daily: ${((listing.dailyRate ?? listing.pricePerDay) || 0).toFixed(2)}/day
+                  </Text>
+                ) : null}
+                {listing.weeklyRate != null ? (
+                  <Text className="text-sm text-foreground">Weekly: ${listing.weeklyRate.toFixed(2)}/week</Text>
+                ) : null}
+                {!listing.hourlyRate && !listing.dailyRate && listing.pricePerDay == null && !listing.weeklyRate ? (
+                  <Text className="text-sm text-destructive">No pricing is configured for this listing.</Text>
+                ) : null}
+              </View>
             </View>
 
             <Text className="text-lg font-semibold mb-2">Description</Text>

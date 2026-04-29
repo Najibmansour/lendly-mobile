@@ -18,9 +18,12 @@ export interface ListingFormData {
 
   // Step 4: Location
   location: {
+    country: string;
+    city: string;
+    area?: string | null;
     latitude: number;
     longitude: number;
-    address: string;
+    address?: string;
   } | null;
 }
 
