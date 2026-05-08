@@ -1,13 +1,15 @@
 import { Link, useRouter } from "expo-router";
-import { List, LogOut, Settings, User } from "lucide-react-native";
+import { FileText, List, LogOut, Settings, User } from "lucide-react-native";
 import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "../../components/ui/button";
 import { useAuth } from "../../hooks/useAuth";
+import { useLatestTosAgreement } from "../../hooks/useTos";
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuth();
   const router = useRouter();
+  const { data: latestTos } = useLatestTosAgreement(!!user);
 
   if (!user) return null;
 
@@ -57,6 +59,26 @@ export default function ProfileScreen() {
               </Text>
             </TouchableOpacity>
           </Link>
+        </View>
+
+        <View className="mt-6 p-4 bg-notion-warm-white rounded-notion border border-black/10">
+          <View className="flex-row items-center mb-2">
+            <FileText size={18} className="text-black/80 mr-2" color="#615d59" />
+            <Text className="text-lg font-medium text-black/95">Legal & Policies</Text>
+          </View>
+          <Text className="text-notion-warm-gray-500 mb-1">
+            Terms of Service Version: {user.acceptedTos?.version || latestTos?.tosVersion?.version || "Unknown"}
+          </Text>
+          {latestTos && (
+            <Text className="text-notion-warm-gray-500 text-sm">
+              Agreed on {new Date(latestTos.agreedAt).toLocaleDateString()}
+            </Text>
+          )}
+          {user.acceptedTos?.requiresReacceptance && (
+            <Text className="text-destructive mt-2 text-sm font-medium">
+              Update required: You must accept the latest Terms of Service.
+            </Text>
+          )}
         </View>
 
         <View className="mt-8">

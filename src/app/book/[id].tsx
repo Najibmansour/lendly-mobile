@@ -11,10 +11,10 @@ import { createQuote } from "../../api/quotes";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardTitle } from "../../components/ui/card";
 import {
-    calculateBookingPreview,
-    hasListingRates,
-    toUtcDate,
-    toUtcIso,
+  calculateBookingPreview,
+  hasListingRates,
+  toUtcDate,
+  toUtcIso,
 } from "../../lib/booking";
 
 export default function BookListingScreen() {

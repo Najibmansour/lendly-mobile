@@ -26,7 +26,7 @@ export const getBooking = async (id: string): Promise<Booking> => {
 };
 
 export const acceptBooking = async (id: string): Promise<Booking> => {
-  debugger;
+
   const response = await apiClient.post<Booking>(`/bookings/${id}/accept`);
 
   return response.data;

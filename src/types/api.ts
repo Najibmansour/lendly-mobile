@@ -1,11 +1,31 @@
+export interface TosVersion {
+  id: string;
+  version: number;
+  locale: string;
+  checksum: string;
+  content?: string;
+  publishedAt?: string;
+}
+
+export interface TosAgreement {
+  id: string;
+  userId?: string;
+  agreedAt: string;
+  ipAddress: string;
+  userAgent: string;
+  tosVersion: TosVersion;
+}
+
 export interface User {
   id: string;
   email: string;
   firstName: string;
   lastName: string;
   avatarUrl?: string | null;
-  role: "user" | "admin";
+  role: string;
   createdAt: string;
+  acceptedTosId?: string;
+  acceptedTos?: TosVersion & { isActive: boolean; requiresReacceptance: boolean };
 }
 
 export interface AuthResponse {
@@ -112,6 +132,9 @@ export interface RegisterDto {
   password: string;
   firstName: string;
   lastName: string;
+  phone: string;
+  agreedToTos: boolean;
+  tosLocale: string;
 }
 
 export interface CreateListingDto {

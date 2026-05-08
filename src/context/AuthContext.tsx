@@ -122,6 +122,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAuthToken(null);
     queryClient.removeQueries({ queryKey: ["bookings"] });
     queryClient.removeQueries({ queryKey: ["booking"] });
+    queryClient.removeQueries({ queryKey: ["tos"] });
     setUser(null);
   };
 

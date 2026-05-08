@@ -5,13 +5,14 @@ import { Alert, ScrollView, Text, View } from "react-native";
 import * as z from "zod";
 import { Button } from "../../components/ui/button";
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
 } from "../../components/ui/card";
+import { Checkbox } from "../../components/ui/checkbox";
 import { Input } from "../../components/ui/input";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -19,7 +20,12 @@ const registerSchema = z.object({
   firstName: z.string().min(2, "First name is required"),
   lastName: z.string().min(2, "Last name is required"),
   email: z.string().email("Invalid email address"),
+  phone: z.string().regex(/^\+[1-9]\d{1,14}$/, "Phone number must include country code and be in E.164 format (e.g., +1234567890)"),
   password: z.string().min(6, "Password must be at least 6 characters"),
+  agreedToTos: z.boolean().refine((val) => val === true, {
+    message: "You must agree to the Terms of Service",
+  }),
+  tosLocale: z.string().default("en"),
 });
 
 type RegisterFormData = z.infer<typeof registerSchema>;
@@ -37,7 +43,10 @@ export default function RegisterScreen() {
       firstName: "",
       lastName: "",
       email: "",
+      phone: "",
       password: "",
+      agreedToTos: false,
+      tosLocale: "en",
     },
   });
 
@@ -47,10 +56,10 @@ export default function RegisterScreen() {
       // Navigate to home after successful sign up
       router.replace("/(tabs)/home");
     } catch (error: any) {
-      Alert.alert(
-        "Registration Failed",
-        error.response?.data?.message || "Something went wrong",
-      );
+      const msg = error.response?.data?.message;
+      const errorMessage = Array.isArray(msg) ? msg.join('\n') : (msg || "Something went wrong");
+
+      Alert.alert("Registration Failed", errorMessage);
     }
   };
 
@@ -123,6 +132,21 @@ export default function RegisterScreen() {
           />
           <Controller
             control={control}
+            name="phone"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <Input
+                label="Phone Number"
+                placeholder="+1234567890"
+                onBlur={onBlur}
+                onChangeText={onChange}
+                value={value}
+                keyboardType="phone-pad"
+                error={errors.phone?.message}
+              />
+            )}
+          />
+          <Controller
+            control={control}
             name="password"
             render={({ field: { onChange, onBlur, value } }) => (
               <Input
@@ -133,6 +157,22 @@ export default function RegisterScreen() {
                 value={value}
                 secureTextEntry
                 error={errors.password?.message}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="agreedToTos"
+            render={({ field: { onChange, value } }) => (
+              <Checkbox
+                checked={value}
+                onCheckedChange={onChange}
+                error={errors.agreedToTos?.message}
+                label={
+                  <Text className="text-black/95 text-base flex-wrap shrink">
+                    I agree to the <Text className="text-notion-purple underline">Terms of Service</Text>
+                  </Text>
+                }
               />
             )}
           />

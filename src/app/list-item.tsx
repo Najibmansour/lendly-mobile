@@ -94,7 +94,6 @@ export default function ListItemScreen() {
       router.push("/(tabs)/home");
     },
     onError: (error: any) => {
-      debugger;
       Toast.show({
         type: "error",
         text1: "Error",

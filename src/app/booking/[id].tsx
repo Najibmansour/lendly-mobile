@@ -235,7 +235,6 @@ export default function BookingDetailsScreen() {
   const showCompletionSection =
     booking.status === "CONFIRMED" || booking.status === "COMPLETED";
   const showDuringRentalSection = booking.status === "CONFIRMED";
-
   return (
     <View className="flex-1 bg-white">
       <Stack.Screen options={{ title: "Booking Details" }} />
@@ -271,8 +270,8 @@ export default function BookingDetailsScreen() {
               <Text className="text-black/95">
                 {isOwner
                   ? [booking.renter?.firstName, booking.renter?.lastName]
-                      .filter(Boolean)
-                      .join(" ") || "Renter"
+                    .filter(Boolean)
+                    .join(" ") || "Renter"
                   : booking.listing?.owner
                     ? `${booking.listing.owner.firstName} ${booking.listing.owner.lastName}`
                     : "Host"}
@@ -284,47 +283,47 @@ export default function BookingDetailsScreen() {
         {(booking.status === "PENDING" ||
           booking.status === "CONFIRMED" ||
           booking.status === "COMPLETED") && (
-          <Card className="mb-6 border border-notion-purple/15 bg-notion-purple/5">
-            <CardContent className="p-4 space-y-2">
-              <View className="flex-row justify-between items-center">
-                <Text className="text-lg font-semibold text-black/95">
-                  Payment (offline)
+            <Card className="mb-6 border border-notion-purple/15 bg-notion-purple/5">
+              <CardContent className="p-4 space-y-2">
+                <View className="flex-row justify-between items-center">
+                  <Text className="text-lg font-semibold text-black/95">
+                    Payment (offline)
+                  </Text>
+                  {isOwner && (booking.status === "PENDING" || booking.status === "CONFIRMED") && (
+                    <Button variant="outline" className="h-8 px-2 py-0" onPress={openPaymentModal}>
+                      <Text className="text-xs font-medium">Update</Text>
+                    </Button>
+                  )}
+                </View>
+                <Text className="text-sm text-notion-warm-gray-600 leading-5">
+                  Pay the host directly using whatever method you agree on (cash,
+                  transfer, etc.). This app does not process card payments.
                 </Text>
-                {isOwner && (booking.status === "PENDING" || booking.status === "CONFIRMED") && (
-                  <Button variant="outline" className="h-8 px-2 py-0" onPress={openPaymentModal}>
-                    <Text className="text-xs font-medium">Update</Text>
-                  </Button>
-                )}
-              </View>
-              <Text className="text-sm text-notion-warm-gray-600 leading-5">
-                Pay the host directly using whatever method you agree on (cash,
-                transfer, etc.). This app does not process card payments.
-              </Text>
-              {booking.paymentStatus ? (
-                <View className="flex-row justify-between pt-2 border-t border-black/10 mt-1">
-                  <Text className="text-notion-warm-gray-500">Recorded status</Text>
-                  <Text className="font-medium text-black/95">
-                    {booking.paymentStatus}
-                  </Text>
-                </View>
-              ) : null}
-              {typeof booking.depositAmount === "number" ? (
-                <View className="flex-row justify-between py-1">
-                  <Text className="text-notion-warm-gray-500">Deposit</Text>
-                  <Text className="text-black/95">${booking.depositAmount}</Text>
-                </View>
-              ) : null}
-              {booking.paymentReference ? (
-                <View className="flex-row justify-between py-1">
-                  <Text className="text-notion-warm-gray-500">Reference</Text>
-                  <Text className="text-black/95 flex-1 text-right ml-2">
-                    {booking.paymentReference}
-                  </Text>
-                </View>
-              ) : null}
-            </CardContent>
-          </Card>
-        )}
+                {booking.paymentStatus ? (
+                  <View className="flex-row justify-between pt-2 border-t border-black/10 mt-1">
+                    <Text className="text-notion-warm-gray-500">Recorded status</Text>
+                    <Text className="font-medium text-black/95">
+                      {booking.paymentStatus}
+                    </Text>
+                  </View>
+                ) : null}
+                {typeof booking.depositAmount === "number" ? (
+                  <View className="flex-row justify-between py-1">
+                    <Text className="text-notion-warm-gray-500">Deposit</Text>
+                    <Text className="text-black/95">${booking.depositAmount}</Text>
+                  </View>
+                ) : null}
+                {booking.paymentReference ? (
+                  <View className="flex-row justify-between py-1">
+                    <Text className="text-notion-warm-gray-500">Reference</Text>
+                    <Text className="text-black/95 flex-1 text-right ml-2">
+                      {booking.paymentReference}
+                    </Text>
+                  </View>
+                ) : null}
+              </CardContent>
+            </Card>
+          )}
 
         {showDuringRentalSection ? (
           <Card className="mb-6">
@@ -367,9 +366,9 @@ export default function BookingDetailsScreen() {
                     {progress.renterDone
                       ? booking.completion?.renterConfirmedAt
                         ? format(
-                            parseISO(booking.completion.renterConfirmedAt),
-                            "MMM d, h:mm a",
-                          )
+                          parseISO(booking.completion.renterConfirmedAt),
+                          "MMM d, h:mm a",
+                        )
                         : "Yes"
                       : "Pending"}
                   </Text>
@@ -386,9 +385,9 @@ export default function BookingDetailsScreen() {
                     {progress.ownerDone
                       ? booking.completion?.ownerConfirmedAt
                         ? format(
-                            parseISO(booking.completion.ownerConfirmedAt),
-                            "MMM d, h:mm a",
-                          )
+                          parseISO(booking.completion.ownerConfirmedAt),
+                          "MMM d, h:mm a",
+                        )
                         : "Yes"
                       : "Pending"}
                   </Text>
@@ -486,7 +485,10 @@ export default function BookingDetailsScreen() {
         <View className="space-y-4">
           {isOwner && booking.status === "PENDING" && (
             <>
-              <Button onPress={() => accept(booking.id)} disabled={isAccepting}>
+              <Button onPress={() => {
+
+                accept(booking.id)
+              }} disabled={isAccepting}>
                 {isAccepting ? "Accepting..." : "Accept Booking"}
               </Button>
               <Button
@@ -510,7 +512,7 @@ export default function BookingDetailsScreen() {
               </Button>
             )}
         </View>
-      </ScrollView>
+      </ScrollView >
 
       <Modal
         visible={issueModalOpen}
@@ -535,18 +537,16 @@ export default function BookingDetailsScreen() {
                 <Pressable
                   key={cat}
                   onPress={() => setIssueCategory(cat)}
-                  className={`px-3 py-2 rounded-full border ${
-                    issueCategory === cat
-                      ? "border-notion-purple bg-notion-purple/10"
-                      : "border-black/15 bg-white"
-                  }`}
+                  className={`px-3 py-2 rounded-full border ${issueCategory === cat
+                    ? "border-notion-purple bg-notion-purple/10"
+                    : "border-black/15 bg-white"
+                    }`}
                 >
                   <Text
-                    className={`text-sm ${
-                      issueCategory === cat
-                        ? "text-notion-purple font-medium"
-                        : "text-black/80"
-                    }`}
+                    className={`text-sm ${issueCategory === cat
+                      ? "text-notion-purple font-medium"
+                      : "text-black/80"
+                      }`}
                   >
                     {cat}
                   </Text>
@@ -608,18 +608,16 @@ export default function BookingDetailsScreen() {
                 <Pressable
                   key={status}
                   onPress={() => setPaymentStatus(status as any)}
-                  className={`px-3 py-2 rounded-full border ${
-                    paymentStatus === status
-                      ? "border-notion-purple bg-notion-purple/10"
-                      : "border-black/15 bg-white"
-                  }`}
+                  className={`px-3 py-2 rounded-full border ${paymentStatus === status
+                    ? "border-notion-purple bg-notion-purple/10"
+                    : "border-black/15 bg-white"
+                    }`}
                 >
                   <Text
-                    className={`text-sm ${
-                      paymentStatus === status
-                        ? "text-notion-purple font-medium"
-                        : "text-black/80"
-                    }`}
+                    className={`text-sm ${paymentStatus === status
+                      ? "text-notion-purple font-medium"
+                      : "text-black/80"
+                      }`}
                   >
                     {status}
                   </Text>
@@ -654,6 +652,6 @@ export default function BookingDetailsScreen() {
           </View>
         </View>
       </Modal>
-    </View>
+    </View >
   );
 }

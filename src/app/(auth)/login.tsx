@@ -44,10 +44,10 @@ export default function LoginScreen() {
       // Navigate to home after successful sign in
       router.replace("/(tabs)/home");
     } catch (error: any) {
-      Alert.alert(
-        "Login Failed",
-        error.response?.data?.message || "Something went wrong",
-      );
+      const msg = error.response?.data?.message;
+      const errorMessage = Array.isArray(msg) ? msg.join('\n') : (msg || "Something went wrong");
+
+      Alert.alert("Login Failed", errorMessage);
     }
   };
 
