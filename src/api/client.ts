@@ -4,7 +4,7 @@ import { Platform } from "react-native";
 
 const localHost =
   Platform.OS === "android"
-    ? "http://192.168.1.7:3000"
+    ? "http://192.168.1.10:3000"
     : "http://localhost:3000";
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || `${localHost}/v1`;
@@ -44,7 +44,7 @@ apiClient.interceptors.request.use(
     // Ideally we rely on the state-set token, but for safety we can read from store if missing
     // or just rely on the `setAuthToken` helper being called by AuthContext.
     // For specific secure paths, we might want to ensure token is present.
-
+    debugger;
     return config;
   },
   (error) => Promise.reject(error),
@@ -54,7 +54,7 @@ apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-
+    debugger;
     if (error.response?.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {
         return new Promise(function (resolve, reject) {

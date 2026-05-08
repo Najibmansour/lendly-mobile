@@ -95,7 +95,9 @@ export default function HomeScreen() {
           data={listings}
           renderItem={({ item }) => <ListingCard listing={item} />}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
+          numColumns={2}
+          contentContainerStyle={{ padding: 8, paddingBottom: 100 }}
+          columnWrapperStyle={{ justifyContent: "space-between" }}
           onEndReached={() => {
             if (hasNextPage && !isFetchingNextPage) {
               console.log(

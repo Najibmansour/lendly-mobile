@@ -5,12 +5,12 @@ import { Alert, Text, View } from "react-native";
 import * as z from "zod";
 import { Button } from "../../components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
 } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
 import { useAuth } from "../../hooks/useAuth";
@@ -42,7 +42,7 @@ export default function LoginScreen() {
     try {
       await signIn(data);
       // Navigate to home after successful sign in
-      router.push("/(tabs)/home");
+      router.replace("/(tabs)/home");
     } catch (error: any) {
       Alert.alert(
         "Login Failed",

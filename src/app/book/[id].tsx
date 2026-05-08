@@ -6,7 +6,7 @@ import { ActivityIndicator, Alert, ScrollView, Text, View } from "react-native";
 import { Calendar, DateData } from "react-native-calendars";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { createBooking } from "../../api/bookings";
-import { getAvailability, getListing } from "../../api/listings";
+import { getAvailability, getAvailabilityCalendar, getListing } from "../../api/listings";
 import { createQuote } from "../../api/quotes";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardTitle } from "../../components/ui/card";
@@ -36,6 +36,17 @@ export default function BookListingScreen() {
     queryKey: ["availability", id],
     queryFn: () => getAvailability(id!),
     enabled: !!id,
+  });
+
+  const {
+    data: availabilityCalendar,
+    isLoading: isLoadingCalendarAvailability,
+    isError: isCalendarAvailabilityError,
+  } = useQuery({
+    queryKey: ["availability-calendar", id, startDate, endDate],
+    queryFn: () =>
+      getAvailabilityCalendar(id!, toUtcIso(startDate!), toUtcIso(endDate!, true)),
+    enabled: !!id && !!startDate && !!endDate,
   });
 
   const bookingPreview = useMemo(() => {
@@ -133,6 +144,13 @@ export default function BookListingScreen() {
       return blockStart <= selectionEnd && blockEnd >= selectionStart;
     });
   }, [availability, startDate, endDate]);
+
+  const hasCalendarUnavailableDays = useMemo(() => {
+    if (!startDate || !endDate || !availabilityCalendar?.days?.length) {
+      return false;
+    }
+    return availabilityCalendar.days.some((day) => !day.available);
+  }, [availabilityCalendar, startDate, endDate]);
 
   useEffect(() => {
     if (startDate && endDate && id) {
@@ -233,10 +251,25 @@ export default function BookListingScreen() {
       return;
     }
 
+    if (hasCalendarUnavailableDays) {
+      setValidationError(
+        "Some dates in your selected range are unavailable. Please choose a different range.",
+      );
+      return;
+    }
+
+    if (isCalendarAvailabilityError) {
+      setValidationError(
+        "We could not verify availability for these dates. Please try again.",
+      );
+      return;
+    }
+
     book({
       listingId: id,
       startAt: toUtcIso(startDate),
       endAt: toUtcIso(endDate, true),
+      unitPreference: bookingPreview?.unit,
     });
   };
 
@@ -287,6 +320,30 @@ export default function BookListingScreen() {
             <Text className="font-semibold text-yellow-900">
               These dates are not available. Blocked dates overlap with your
               selection.
+            </Text>
+          </View>
+        ) : null}
+
+        {startDate && endDate && isLoadingCalendarAvailability ? (
+          <View className="mb-4 rounded-xl border border-notion-purple/20 bg-notion-purple/5 p-4">
+            <Text className="font-medium text-notion-purple">
+              Checking availability for selected dates...
+            </Text>
+          </View>
+        ) : null}
+
+        {hasCalendarUnavailableDays ? (
+          <View className="mb-4 rounded-xl border border-yellow-200 bg-yellow-50 p-4">
+            <Text className="font-semibold text-yellow-900">
+              Some dates in this range are unavailable. Please pick another date range.
+            </Text>
+          </View>
+        ) : null}
+
+        {isCalendarAvailabilityError && startDate && endDate ? (
+          <View className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4">
+            <Text className="font-semibold text-red-800">
+              We could not verify live availability for these dates. Please try again.
             </Text>
           </View>
         ) : null}
@@ -356,8 +413,12 @@ export default function BookListingScreen() {
             !startDate ||
             !endDate ||
             isBookingLoading ||
+            isLoadingAvailability ||
+            isLoadingCalendarAvailability ||
             !hasPricing ||
             blockedOverlap ||
+            hasCalendarUnavailableDays ||
+            isCalendarAvailabilityError ||
             !bookingPreview
           }
         >

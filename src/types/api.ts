@@ -45,17 +45,51 @@ export interface AvailabilityBlock {
   endDate: string;
 }
 
+export interface AvailabilityCalendarDay {
+  date: string;
+  available: boolean;
+}
+
+export interface AvailabilityCalendar {
+  days: AvailabilityCalendarDay[];
+}
+
+/** Set when both parties confirm after rental end; server may omit until first confirmation. */
+export interface BookingCompletion {
+  renterConfirmedAt?: string;
+  ownerConfirmedAt?: string;
+}
+
+export interface BookingIssue {
+  id: string;
+  bookingId: string;
+  authorId: string;
+  message: string;
+  category?: string | null;
+  createdAt: string;
+}
+
 export interface Booking {
   id: string;
   listingId: string;
   renterId: string;
-  startDate: string;
-  endDate: string;
-  totalPrice: number;
-  status: "pending" | "confirmed" | "rejected" | "cancelled" | "completed";
+  ownerId: string;
+  startAt: string;
+  endAt: string;
+  expiresAt?: string;
+  status: "PENDING" | "CONFIRMED" | "DECLINED" | "CANCELLED" | "COMPLETED";
+  paymentStatus?: "UNPAID" | "HOLD" | "PAID" | "FAILED";
+  pricingUnit?: string;
+  quantity?: number;
+  unitRate?: string;
+  subtotal?: string;
+  depositAmount?: number;
+  paymentReference?: string;
+  completion?: BookingCompletion;
   listing?: Listing;
+  owner?: User;
   renter?: User;
-  createdAt: string;
+  createdAt?: string;
 }
 
 export interface Quote {
@@ -120,6 +154,22 @@ export interface CreateQuoteDto {
   startAt: string;
   endAt: string;
   unitPreference?: "AUTO" | "HOUR" | "DAY" | "WEEK" | "MONTH";
+}
+
+export interface BookingPaymentUpdateDto {
+  paymentStatus: "UNPAID" | "HOLD" | "PAID" | "FAILED";
+  depositAmount?: number;
+  paymentReference?: string;
+}
+
+/** POST /bookings/:id/complete — server rejects if rental period has not ended. */
+export interface CompleteBookingDto {
+  party: "renter" | "owner";
+}
+
+export interface CreateBookingIssueDto {
+  message: string;
+  category?: string;
 }
 
 export interface AvailabilityBlockDto {

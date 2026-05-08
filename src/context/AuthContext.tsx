@@ -3,6 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import * as authApi from "../api/auth";
 import { setAuthToken } from "../api/client";
+import { queryClient } from "../lib/react-query";
 import { LoginDto, RegisterDto, User } from "../types/api";
 
 interface AuthContextType {
@@ -119,6 +120,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await SecureStore.deleteItemAsync("accessToken");
     await SecureStore.deleteItemAsync("refreshToken");
     setAuthToken(null);
+    queryClient.removeQueries({ queryKey: ["bookings"] });
+    queryClient.removeQueries({ queryKey: ["booking"] });
     setUser(null);
   };
 

@@ -1,4 +1,5 @@
-import { Listing } from "../types/api";
+import { parseISO } from "date-fns";
+import { Booking, Listing } from "../types/api";
 
 export type BookingPricingUnit = "HOUR" | "DAY" | "WEEK" | "AUTO";
 
@@ -33,6 +34,36 @@ export const toUtcDate = (dateString: string, endOfDay = false): Date => {
 
 export const toUtcIso = (dateString: string, endOfDay = false): string =>
   toUtcDate(dateString, endOfDay).toISOString();
+
+/** End instant for the rental window (aligns with calendar bookings: date-only YYYY-MM-DD uses end-of-day UTC). */
+export const getBookingPeriodEndInstant = (endDate: string | undefined | null): Date => {
+  if (!endDate) return new Date(NaN);
+  const d = endDate.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+    return toUtcDate(d, true);
+  }
+  return parseISO(endDate);
+};
+
+/** True when the current time is strictly after the rental end instant (server should enforce the same rule). */
+export const isRentalPeriodEnded = (
+  endDate: string | undefined | null,
+  now: Date = new Date(),
+): boolean => {
+  if (!endDate) return false;
+  return now.getTime() > getBookingPeriodEndInstant(endDate).getTime();
+}
+
+export const completionProgress = (
+  booking: Pick<Booking, "status" | "completion">,
+): { renterDone: boolean; ownerDone: boolean; bothDone: boolean } => {
+  if (booking.status === "COMPLETED") {
+    return { renterDone: true, ownerDone: true, bothDone: true };
+  }
+  const renterDone = !!booking.completion?.renterConfirmedAt;
+  const ownerDone = !!booking.completion?.ownerConfirmedAt;
+  return { renterDone, ownerDone, bothDone: renterDone && ownerDone };
+};
 
 const formatRate = (value: number | undefined): string =>
   typeof value === "number" && !Number.isNaN(value) ? value.toFixed(2) : "0.00";

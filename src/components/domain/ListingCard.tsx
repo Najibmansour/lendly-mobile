@@ -12,7 +12,7 @@ export function ListingCard({ listing }: ListingCardProps) {
   return (
     <Link href={`/listing/${listing.id}`} asChild>
       <TouchableOpacity activeOpacity={0.9}>
-        <Card className="w-full overflow-hidden mb-4">
+        <Card className="flex-1 overflow-hidden m-2">
           <View className="h-48 w-full bg-notion-warm-white relative rounded-t-notion">
             {listing.images?.[0] ? (
               <Image

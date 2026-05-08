@@ -22,7 +22,7 @@ export default function BookingsScreen() {
     isLoading,
     refetch,
   } = useQuery({
-    queryKey: ["bookings", role],
+    queryKey: ["bookings", user?.id, role],
     queryFn: () => getBookings(role),
     enabled: !!user,
   });
@@ -45,7 +45,7 @@ export default function BookingsScreen() {
                 : "text-notion-warm-gray-500",
             )}
           >
-            My Trips
+            My Bookings
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -63,7 +63,7 @@ export default function BookingsScreen() {
                 : "text-notion-warm-gray-500",
             )}
           >
-            Reservations
+            My Listings
           </Text>
         </TouchableOpacity>
       </View>
@@ -78,6 +78,9 @@ export default function BookingsScreen() {
           renderItem={({ item }) => <BookingCard booking={item} role={role} />}
           keyExtractor={(item) => item.id}
           contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          windowSize={10}
           ListEmptyComponent={
             <View className="flex-1 justify-center items-center py-20">
               <Text className="text-notion-warm-gray-500">

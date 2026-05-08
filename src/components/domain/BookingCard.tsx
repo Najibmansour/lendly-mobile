@@ -1,6 +1,7 @@
 import { format, parseISO } from "date-fns";
 import { Link } from "expo-router";
 import { Text, TouchableOpacity, View } from "react-native";
+import { completionProgress } from "../../lib/booking";
 import { Booking } from "../../types/api";
 import { Badge } from "../ui/badge";
 import { Card, CardContent } from "../ui/card";
@@ -13,14 +14,14 @@ interface BookingCardProps {
 export function BookingCard({ booking, role }: BookingCardProps) {
   const getStatusVariant = (status: string) => {
     switch (status) {
-      case "pending":
+      case "PENDING":
         return "outline";
-      case "confirmed":
+      case "CONFIRMED":
         return "secondary"; // teal
-      case "rejected":
-      case "cancelled":
+      case "DECLINED":
+      case "CANCELLED":
         return "destructive"; // orange
-      case "completed":
+      case "COMPLETED":
         return "default"; // purple
       default:
         return "outline";
@@ -36,6 +37,23 @@ export function BookingCard({ booking, role }: BookingCardProps) {
     }
   };
 
+  const { bothDone, renterDone, ownerDone } = completionProgress(booking);
+  let completionSubtitle: string | null = null;
+  if (booking.status === "CONFIRMED" && !bothDone) {
+    if (!renterDone && !ownerDone) {
+      completionSubtitle = "Close booking after rental ends (both confirm)";
+    } else if (renterDone && !ownerDone) {
+      completionSubtitle = "Awaiting host confirmation";
+    } else if (!renterDone && ownerDone) {
+      completionSubtitle = "Awaiting renter confirmation";
+    }
+  }
+
+  const counterpartyLabel =
+    role === "owner"
+      ? `Renter: ${booking.renter?.firstName ?? "—"}`
+      : `Host: ${booking.listing?.owner?.firstName ?? booking.listing?.ownerId ?? "—"}`;
+
   return (
     <Link href={`/booking/${booking.id}`} asChild>
       <TouchableOpacity activeOpacity={0.9}>
@@ -47,9 +65,14 @@ export function BookingCard({ booking, role }: BookingCardProps) {
                   {booking.listing?.title || "Unknown Listing"}
                 </Text>
                 <Text className="text-sm text-notion-warm-gray-500">
-                  {formatBookingDate(booking.startDate, "MMM d")} -{" "}
-                  {formatBookingDate(booking.endDate, "MMM d, yyyy")}
+                  {formatBookingDate(booking.startAt, "MMM d")} -{" "}
+                  {formatBookingDate(booking.endAt, "MMM d, yyyy")}
                 </Text>
+                {completionSubtitle ? (
+                  <Text className="text-xs text-notion-purple mt-1 font-medium">
+                    {completionSubtitle}
+                  </Text>
+                ) : null}
               </View>
               <Badge
                 variant={getStatusVariant(booking.status)}
@@ -61,12 +84,10 @@ export function BookingCard({ booking, role }: BookingCardProps) {
 
             <View className="flex-row justify-between items-end mt-2">
               <Text className="text-sm text-notion-warm-gray-500">
-                {role === "owner"
-                  ? `Renter: ${booking.renter?.firstName}`
-                  : `Owner: ${booking.listing?.ownerId}`}
+                {counterpartyLabel}
               </Text>
               <Text className="font-bold text-lg text-black/95">
-                ${booking.totalPrice}
+                ${booking.subtotal}
               </Text>
             </View>
           </CardContent>

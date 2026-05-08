@@ -45,7 +45,7 @@ export default function RegisterScreen() {
     try {
       await signUp(data);
       // Navigate to home after successful sign up
-      router.push("/(tabs)/home");
+      router.replace("/(tabs)/home");
     } catch (error: any) {
       Alert.alert(
         "Registration Failed",

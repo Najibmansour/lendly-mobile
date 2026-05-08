@@ -1,4 +1,5 @@
 import {
+  AvailabilityCalendar,
   AvailabilityBlock,
   AvailabilityBlockDto,
   CreateListingDto,
@@ -57,6 +58,20 @@ export const getAvailability = async (
 ): Promise<AvailabilityBlock[]> => {
   const response = await apiClient.get<AvailabilityBlock[]>(
     `/listings/${id}/availability`,
+  );
+  return response.data;
+};
+
+export const getAvailabilityCalendar = async (
+  id: string,
+  startAt: string,
+  endAt: string,
+): Promise<AvailabilityCalendar> => {
+  const response = await apiClient.get<AvailabilityCalendar>(
+    `/listings/${id}/availability/calendar`,
+    {
+      params: { startAt, endAt },
+    },
   );
   return response.data;
 };
