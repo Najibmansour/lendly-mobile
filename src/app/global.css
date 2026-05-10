@@ -3,6 +3,9 @@
 @tailwind utilities;
 
 @layer base {
+  * {
+    font-family: "Helvetica Neue";
+  }
   :root {
     --background: 0 0% 100%; /* Pure White */
     --foreground: 0 0% 5%; /* Near-Black rgba(0,0,0,0.95) */

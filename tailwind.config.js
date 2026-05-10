@@ -11,6 +11,21 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontSize: {
+        xs: ["0.875rem", { lineHeight: "1.125rem" }],
+        sm: ["1rem", { lineHeight: "1.375rem" }],
+        base: ["1.125rem", { lineHeight: "1.625rem" }],
+        lg: ["1.25rem", { lineHeight: "1.875rem" }],
+        xl: ["1.375rem", { lineHeight: "1.875rem" }],
+        "2xl": ["1.625rem", { lineHeight: "2.125rem" }],
+        "3xl": ["2rem", { lineHeight: "2.375rem" }],
+        "4xl": ["2.375rem", { lineHeight: "2.625rem" }],
+        "5xl": ["3.25rem", { lineHeight: "1" }],
+        "6xl": ["4rem", { lineHeight: "1" }],
+        "7xl": ["4.75rem", { lineHeight: "1" }],
+        "8xl": ["6.25rem", { lineHeight: "1" }],
+        "9xl": ["8.5rem", { lineHeight: "1" }],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

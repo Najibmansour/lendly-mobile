@@ -72,11 +72,11 @@ const CardFooter = React.forwardRef<View, ViewProps>(
 CardFooter.displayName = "CardFooter";
 
 export {
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle
 };
 

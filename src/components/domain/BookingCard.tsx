@@ -15,7 +15,7 @@ export function BookingCard({ booking, role }: BookingCardProps) {
   const getStatusVariant = (status: string) => {
     switch (status) {
       case "PENDING":
-        return "outline";
+        return "default";
       case "CONFIRMED":
         return "secondary"; // teal
       case "DECLINED":
@@ -24,7 +24,24 @@ export function BookingCard({ booking, role }: BookingCardProps) {
       case "COMPLETED":
         return "default"; // purple
       default:
-        return "outline";
+        return "default";
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case "PENDING":
+        return "Pending";
+      case "CONFIRMED":
+        return "Accepted";
+      case "DECLINED":
+        return "Declined";
+      case "CANCELLED":
+        return "Canceled";
+      case "COMPLETED":
+        return "Completed";
+      default:
+        return status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
     }
   };
 
@@ -78,7 +95,7 @@ export function BookingCard({ booking, role }: BookingCardProps) {
                 variant={getStatusVariant(booking.status)}
                 className="capitalize"
               >
-                {booking.status}
+                {getStatusLabel(booking.status)}
               </Badge>
             </View>
 

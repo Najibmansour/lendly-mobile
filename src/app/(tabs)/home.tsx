@@ -1,15 +1,24 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { getListings } from "../../api/listings";
 import { ListingCard } from "../../components/domain/ListingCard";
-import { Input } from "../../components/ui/input";
+import { TopNav } from "../../components/ui/top-nav";
 import { useDebounce } from "../../hooks/useDebounce";
 
 export default function HomeScreen() {
   const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const [city, setCity] = useState("");
+  const [area, setArea] = useState("");
+  const [sort, setSort] = useState<"newest" | "price">("newest");
   const debouncedSearch = useDebounce(search, 500);
+
+  const filters = useMemo(
+    () => ({ search: debouncedSearch, category, city, sort }),
+    [debouncedSearch, category, city, sort],
+  );
 
   const {
     data,
@@ -21,14 +30,16 @@ export default function HomeScreen() {
     error,
     refetch,
   } = useInfiniteQuery({
-    queryKey: ["listings", debouncedSearch],
+    queryKey: ["listings", filters],
     queryFn: async ({ pageParam = 1 }: { pageParam?: number }) => {
       try {
         const result = await getListings({
-          search: debouncedSearch,
+          search: filters.search,
+          category: filters.category,
+          city: filters.city,
           page: pageParam,
-          limit: 10,
-          sort: "newest",
+          limit: 20,
+          sort: filters.sort,
         });
         console.log("Listings API response page:", pageParam, result);
         if (!result || !result.items) {
@@ -64,14 +75,21 @@ export default function HomeScreen() {
   const listings = data?.pages?.flatMap((page: any) => page?.items || []) || [];
   return (
     <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
-      <View className="p-4 bg-white border-b border-black/10">
-        <Input
-          placeholder="Search listings..."
-          value={search}
-          onChangeText={setSearch}
-          className="bg-notion-warm-white border-0"
-        />
-      </View>
+      <TopNav
+        search={search}
+        category={category}
+        city={city}
+        area={area}
+        sort={sort}
+        onSearchChange={setSearch}
+        onCategoryChange={setCategory}
+        onCityChange={(value) => {
+          setCity(value);
+          setArea("");
+        }}
+        onAreaChange={setArea}
+        onSortChange={setSort}
+      />
 
       {isLoading ? (
         <View className="flex-1 justify-center items-center">
@@ -93,17 +111,21 @@ export default function HomeScreen() {
       ) : (
         <FlatList
           data={listings}
-          renderItem={({ item }) => <ListingCard listing={item} />}
+          renderItem={({ item }) => (
+            <View className="flex-1" style={{ minWidth: 0 }}>
+              <ListingCard listing={item} />
+            </View>
+          )}
           keyExtractor={(item) => item.id}
           numColumns={2}
-          contentContainerStyle={{ padding: 8, paddingBottom: 100 }}
+          contentContainerStyle={{
+            paddingHorizontal: 8,
+            paddingBottom: 120,
+            paddingTop: 12,
+          }}
           columnWrapperStyle={{ justifyContent: "space-between" }}
           onEndReached={() => {
             if (hasNextPage && !isFetchingNextPage) {
-              console.log(
-                "Fetching next page, current items:",
-                listings.length,
-              );
               fetchNextPage();
             }
           }}

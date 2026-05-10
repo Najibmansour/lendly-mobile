@@ -32,6 +32,7 @@ import {
   getBookingPeriodEndInstant,
   isRentalPeriodEnded,
 } from "../../lib/booking";
+import { Booking } from "../../types/api";
 
 const ISSUE_CATEGORIES = [
   "Payment",
@@ -50,12 +51,30 @@ export default function BookingDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+
+  const updateBookingCache = (updatedBooking: Booking) => {
+    queryClient.setQueryData(["booking", id], updatedBooking);
+    ["renter", "owner"].forEach((role) => {
+      queryClient.setQueryData<Booking[] | undefined>(
+        ["bookings", user?.id, role],
+        (existing) =>
+          existing
+            ? existing.map((item) =>
+                item.id === updatedBooking.id ? updatedBooking : item,
+              )
+            : existing,
+      );
+    });
+  };
+
   const [issueModalOpen, setIssueModalOpen] = useState(false);
   const [issueCategory, setIssueCategory] =
     useState<(typeof ISSUE_CATEGORIES)[number]>("Other");
   const [issueMessage, setIssueMessage] = useState("");
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
-  const [paymentStatus, setPaymentStatus] = useState<"UNPAID" | "HOLD" | "PAID" | "FAILED">("UNPAID");
+  const [paymentStatus, setPaymentStatus] = useState<
+    "UNPAID" | "HOLD" | "PAID" | "FAILED"
+  >("UNPAID");
   const [paymentRef, setPaymentRef] = useState("");
 
   const { data: booking, isLoading } = useQuery({
@@ -64,7 +83,8 @@ export default function BookingDetailsScreen() {
     enabled: !!id,
   });
 
-  const terminal = booking?.status === "DECLINED" || booking?.status === "CANCELLED";
+  const terminal =
+    booking?.status === "DECLINED" || booking?.status === "CANCELLED";
   const issuesEnabled = !!booking && !terminal;
 
   const {
@@ -80,27 +100,24 @@ export default function BookingDetailsScreen() {
 
   const { mutate: accept, isPending: isAccepting } = useMutation({
     mutationFn: acceptBooking,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["booking", id] });
-      queryClient.invalidateQueries({ queryKey: ["bookings"] });
+    onSuccess: (updatedBooking) => {
+      updateBookingCache(updatedBooking);
       Alert.alert("Success", "Booking accepted");
     },
   });
 
   const { mutate: decline, isPending: isDeclining } = useMutation({
     mutationFn: declineBooking,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["booking", id] });
-      queryClient.invalidateQueries({ queryKey: ["bookings"] });
+    onSuccess: (updatedBooking) => {
+      updateBookingCache(updatedBooking);
       Alert.alert("Success", "Booking declined");
     },
   });
 
   const { mutate: cancel, isPending: isCancelling } = useMutation({
     mutationFn: cancelBooking,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["booking", id] });
-      queryClient.invalidateQueries({ queryKey: ["bookings"] });
+    onSuccess: (updatedBooking) => {
+      updateBookingCache(updatedBooking);
       Alert.alert("Success", "Booking cancelled");
     },
   });
@@ -113,9 +130,8 @@ export default function BookingDetailsScreen() {
       bookingId: string;
       party: "renter" | "owner";
     }) => completeBooking(bookingId, { party }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["booking", id] });
-      queryClient.invalidateQueries({ queryKey: ["bookings"] });
+    onSuccess: (updatedBooking) => {
+      updateBookingCache(updatedBooking);
       Toast.show({ type: "success", text1: "Confirmation recorded" });
     },
     onError: (error: unknown) => {
@@ -151,8 +167,8 @@ export default function BookingDetailsScreen() {
         paymentStatus,
         paymentReference: paymentRef.trim() || undefined,
       }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["booking", id] });
+    onSuccess: (updatedBooking) => {
+      updateBookingCache(updatedBooking);
       setPaymentModalOpen(false);
       Toast.show({ type: "success", text1: "Payment updated" });
     },
@@ -169,11 +185,16 @@ export default function BookingDetailsScreen() {
 
   const isOwner = booking?.listing?.ownerId === user?.id;
   const isRenter = booking ? booking.renterId === user?.id : false;
+  const paymentReadyForAccept =
+    booking?.paymentStatus === "HOLD" || booking?.paymentStatus === "PAID";
 
   const endInstantLabel = useMemo(() => {
     if (!booking) return "";
     try {
-      return format(getBookingPeriodEndInstant(booking.endAt), "MMM d, yyyy h:mm a");
+      return format(
+        getBookingPeriodEndInstant(booking.endAt),
+        "MMM d, yyyy h:mm a",
+      );
     } catch {
       return "";
     }
@@ -191,7 +212,7 @@ export default function BookingDetailsScreen() {
   const getStatusVariant = (status: string) => {
     switch (status) {
       case "PENDING":
-        return "outline";
+        return "default";
       case "CONFIRMED":
         return "secondary";
       case "DECLINED":
@@ -200,7 +221,24 @@ export default function BookingDetailsScreen() {
       case "COMPLETED":
         return "default";
       default:
-        return "outline";
+        return "default";
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case "PENDING":
+        return "Pending";
+      case "CONFIRMED":
+        return "Accepted";
+      case "DECLINED":
+        return "Declined";
+      case "CANCELLED":
+        return "Canceled";
+      case "COMPLETED":
+        return "Completed";
+      default:
+        return status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
     }
   };
 
@@ -248,7 +286,7 @@ export default function BookingDetailsScreen() {
               variant={getStatusVariant(booking.status)}
               className="capitalize self-start"
             >
-              {booking.status}
+              {getStatusLabel(booking.status)}
             </Badge>
             <View className="flex-row justify-between py-2 border-b border-black/10">
               <Text className="text-notion-warm-gray-500">Dates</Text>
@@ -270,8 +308,8 @@ export default function BookingDetailsScreen() {
               <Text className="text-black/95">
                 {isOwner
                   ? [booking.renter?.firstName, booking.renter?.lastName]
-                    .filter(Boolean)
-                    .join(" ") || "Renter"
+                      .filter(Boolean)
+                      .join(" ") || "Renter"
                   : booking.listing?.owner
                     ? `${booking.listing.owner.firstName} ${booking.listing.owner.lastName}`
                     : "Host"}
@@ -280,50 +318,73 @@ export default function BookingDetailsScreen() {
           </CardContent>
         </Card>
 
+        <Card className="mb-6 border border-amber-200 bg-amber-50">
+          <CardContent className="p-4 space-y-2">
+            <Text className="text-lg font-semibold text-amber-900">
+              Booking guidance
+            </Text>
+            <Text className="text-sm text-amber-900 leading-6">
+              We are not responsible for any damages. Payment must be on hold or
+              paid before accepting a booking, and all payment arrangements
+              should be confirmed directly with the other party.
+            </Text>
+          </CardContent>
+        </Card>
+
         {(booking.status === "PENDING" ||
           booking.status === "CONFIRMED" ||
           booking.status === "COMPLETED") && (
-            <Card className="mb-6 border border-notion-purple/15 bg-notion-purple/5">
-              <CardContent className="p-4 space-y-2">
-                <View className="flex-row justify-between items-center">
-                  <Text className="text-lg font-semibold text-black/95">
-                    Payment (offline)
-                  </Text>
-                  {isOwner && (booking.status === "PENDING" || booking.status === "CONFIRMED") && (
-                    <Button variant="outline" className="h-8 px-2 py-0" onPress={openPaymentModal}>
+          <Card className="mb-6 border border-notion-purple/15 bg-notion-purple/5">
+            <CardContent className="p-4 space-y-2">
+              <View className="flex-row justify-between items-center">
+                <Text className="text-lg font-semibold text-black/95">
+                  Payment (offline)
+                </Text>
+                {isOwner &&
+                  (booking.status === "PENDING" ||
+                    booking.status === "CONFIRMED") && (
+                    <Button
+                      variant="pill"
+                      className="h-8 px-2 py-0"
+                      onPress={openPaymentModal}
+                    >
                       <Text className="text-xs font-medium">Update</Text>
                     </Button>
                   )}
+              </View>
+              <Text className="text-sm text-notion-warm-gray-600 leading-5">
+                Pay the host directly using whatever method you agree on (cash,
+                transfer, etc.). This app does not process card payments.
+              </Text>
+              {booking.paymentStatus ? (
+                <View className="flex-row justify-between pt-2 border-t border-black/10 mt-1">
+                  <Text className="text-notion-warm-gray-500">
+                    Recorded status
+                  </Text>
+                  <Text className="font-medium text-black/95">
+                    {booking.paymentStatus}
+                  </Text>
                 </View>
-                <Text className="text-sm text-notion-warm-gray-600 leading-5">
-                  Pay the host directly using whatever method you agree on (cash,
-                  transfer, etc.). This app does not process card payments.
-                </Text>
-                {booking.paymentStatus ? (
-                  <View className="flex-row justify-between pt-2 border-t border-black/10 mt-1">
-                    <Text className="text-notion-warm-gray-500">Recorded status</Text>
-                    <Text className="font-medium text-black/95">
-                      {booking.paymentStatus}
-                    </Text>
-                  </View>
-                ) : null}
-                {typeof booking.depositAmount === "number" ? (
-                  <View className="flex-row justify-between py-1">
-                    <Text className="text-notion-warm-gray-500">Deposit</Text>
-                    <Text className="text-black/95">${booking.depositAmount}</Text>
-                  </View>
-                ) : null}
-                {booking.paymentReference ? (
-                  <View className="flex-row justify-between py-1">
-                    <Text className="text-notion-warm-gray-500">Reference</Text>
-                    <Text className="text-black/95 flex-1 text-right ml-2">
-                      {booking.paymentReference}
-                    </Text>
-                  </View>
-                ) : null}
-              </CardContent>
-            </Card>
-          )}
+              ) : null}
+              {typeof booking.depositAmount === "number" ? (
+                <View className="flex-row justify-between py-1">
+                  <Text className="text-notion-warm-gray-500">Deposit</Text>
+                  <Text className="text-black/95">
+                    ${booking.depositAmount}
+                  </Text>
+                </View>
+              ) : null}
+              {booking.paymentReference ? (
+                <View className="flex-row justify-between py-1">
+                  <Text className="text-notion-warm-gray-500">Reference</Text>
+                  <Text className="text-black/95 flex-1 text-right ml-2">
+                    {booking.paymentReference}
+                  </Text>
+                </View>
+              ) : null}
+            </CardContent>
+          </Card>
+        )}
 
         {showDuringRentalSection ? (
           <Card className="mb-6">
@@ -332,10 +393,10 @@ export default function BookingDetailsScreen() {
                 During the rental
               </Text>
               <Text className="text-sm text-notion-warm-gray-600 leading-5">
-                • Agree pickup and return time and place with the other party.{"\n"}
-                • Inspect the item together when you meet.{"\n"}
-                • Settle payment offline before or at handoff, as you arrange.{"\n"}
-                • After the rental period ends, both sides must confirm below to
+                • Agree pickup and return time and place with the other party.
+                {"\n"}• Inspect the item together when you meet.{"\n"}• Settle
+                payment offline before or at handoff, as you arrange.{"\n"}•
+                After the rental period ends, both sides must confirm below to
                 close the booking.
               </Text>
             </CardContent>
@@ -355,7 +416,9 @@ export default function BookingDetailsScreen() {
 
               <View className="space-y-2">
                 <View className="flex-row justify-between items-center py-2 border-b border-black/10">
-                  <Text className="text-notion-warm-gray-600">Renter confirmed</Text>
+                  <Text className="text-notion-warm-gray-600">
+                    Renter confirmed
+                  </Text>
                   <Text
                     className={
                       progress.renterDone
@@ -366,15 +429,17 @@ export default function BookingDetailsScreen() {
                     {progress.renterDone
                       ? booking.completion?.renterConfirmedAt
                         ? format(
-                          parseISO(booking.completion.renterConfirmedAt),
-                          "MMM d, h:mm a",
-                        )
+                            parseISO(booking.completion.renterConfirmedAt),
+                            "MMM d, h:mm a",
+                          )
                         : "Yes"
                       : "Pending"}
                   </Text>
                 </View>
                 <View className="flex-row justify-between items-center py-2 border-b border-black/10">
-                  <Text className="text-notion-warm-gray-600">Host confirmed</Text>
+                  <Text className="text-notion-warm-gray-600">
+                    Host confirmed
+                  </Text>
                   <Text
                     className={
                       progress.ownerDone
@@ -385,9 +450,9 @@ export default function BookingDetailsScreen() {
                     {progress.ownerDone
                       ? booking.completion?.ownerConfirmedAt
                         ? format(
-                          parseISO(booking.completion.ownerConfirmedAt),
-                          "MMM d, h:mm a",
-                        )
+                            parseISO(booking.completion.ownerConfirmedAt),
+                            "MMM d, h:mm a",
+                          )
                         : "Yes"
                       : "Pending"}
                   </Text>
@@ -401,7 +466,9 @@ export default function BookingDetailsScreen() {
                 </Text>
               ) : null}
 
-              {booking.status === "CONFIRMED" && isRenter && !progress.renterDone ? (
+              {booking.status === "CONFIRMED" &&
+              isRenter &&
+              !progress.renterDone ? (
                 <Button
                   onPress={() =>
                     complete({ bookingId: booking.id, party: "renter" })
@@ -412,9 +479,13 @@ export default function BookingDetailsScreen() {
                 </Button>
               ) : null}
 
-              {booking.status === "CONFIRMED" && isOwner && !progress.ownerDone ? (
+              {booking.status === "CONFIRMED" &&
+              isOwner &&
+              !progress.ownerDone ? (
                 <Button
-                  onPress={() => complete({ bookingId: booking.id, party: "owner" })}
+                  onPress={() =>
+                    complete({ bookingId: booking.id, party: "owner" })
+                  }
                   disabled={!rentalEnded || isCompleting}
                 >
                   {isCompleting ? "Saving..." : "Confirm rental completed"}
@@ -434,8 +505,14 @@ export default function BookingDetailsScreen() {
           <Card className="mb-6">
             <CardContent className="p-4 space-y-3">
               <View className="flex-row justify-between items-center">
-                <Text className="text-lg font-semibold text-black/95">Issues</Text>
-                <Button variant="outline" className="px-3 py-1" onPress={openIssueModal}>
+                <Text className="text-lg font-semibold text-black/95">
+                  Issues
+                </Text>
+                <Button
+                  variant="outline"
+                  className="px-3 py-1"
+                  onPress={openIssueModal}
+                >
                   <Text className="text-sm font-medium text-black/95">
                     Report issue
                   </Text>
@@ -485,12 +562,18 @@ export default function BookingDetailsScreen() {
         <View className="space-y-4">
           {isOwner && booking.status === "PENDING" && (
             <>
-              <Button onPress={() => {
-
-                accept(booking.id)
-              }} disabled={isAccepting}>
+              <Button
+                onPress={() => accept(booking.id)}
+                disabled={isAccepting || !paymentReadyForAccept}
+              >
                 {isAccepting ? "Accepting..." : "Accept Booking"}
               </Button>
+              {!paymentReadyForAccept ? (
+                <Text className="text-sm text-notion-warm-gray-500">
+                  Booking acceptance requires the payment status to be HOLD or
+                  PAID.
+                </Text>
+              ) : null}
               <Button
                 onPress={() => decline(booking.id)}
                 variant="destructive"
@@ -502,17 +585,19 @@ export default function BookingDetailsScreen() {
           )}
 
           {((isOwner && booking.status === "CONFIRMED") ||
-            (!isOwner && (booking.status === "PENDING" || booking.status === "CONFIRMED"))) && (
-              <Button
-                onPress={() => cancel(booking.id)}
-                variant="destructive"
-                disabled={isCancelling}
-              >
-                {isCancelling ? "Cancelling..." : "Cancel Booking"}
-              </Button>
-            )}
+            (!isOwner &&
+              (booking.status === "PENDING" ||
+                booking.status === "CONFIRMED"))) && (
+            <Button
+              onPress={() => cancel(booking.id)}
+              variant="destructive"
+              disabled={isCancelling}
+            >
+              {isCancelling ? "Cancelling..." : "Cancel Booking"}
+            </Button>
+          )}
         </View>
-      </ScrollView >
+      </ScrollView>
 
       <Modal
         visible={issueModalOpen}
@@ -531,22 +616,26 @@ export default function BookingDetailsScreen() {
             <Text className="text-lg font-semibold text-black/95 mb-3">
               Report an issue
             </Text>
-            <Text className="text-sm text-notion-warm-gray-600 mb-2">Category</Text>
+            <Text className="text-sm text-notion-warm-gray-600 mb-2">
+              Category
+            </Text>
             <View className="flex-row flex-wrap gap-2 mb-4">
               {ISSUE_CATEGORIES.map((cat) => (
                 <Pressable
                   key={cat}
                   onPress={() => setIssueCategory(cat)}
-                  className={`px-3 py-2 rounded-full border ${issueCategory === cat
-                    ? "border-notion-purple bg-notion-purple/10"
-                    : "border-black/15 bg-white"
-                    }`}
+                  className={`px-3 py-2 rounded-full border ${
+                    issueCategory === cat
+                      ? "border-notion-purple bg-notion-purple/10"
+                      : "border-black/15 bg-white"
+                  }`}
                 >
                   <Text
-                    className={`text-sm ${issueCategory === cat
-                      ? "text-notion-purple font-medium"
-                      : "text-black/80"
-                      }`}
+                    className={`text-sm ${
+                      issueCategory === cat
+                        ? "text-notion-purple font-medium"
+                        : "text-black/80"
+                    }`}
                   >
                     {cat}
                   </Text>
@@ -602,22 +691,26 @@ export default function BookingDetailsScreen() {
             <Text className="text-lg font-semibold text-black/95 mb-3">
               Update Payment Status
             </Text>
-            <Text className="text-sm text-notion-warm-gray-600 mb-2">Status</Text>
+            <Text className="text-sm text-notion-warm-gray-600 mb-2">
+              Status
+            </Text>
             <View className="flex-row flex-wrap gap-2 mb-4">
               {["UNPAID", "HOLD", "PAID", "FAILED"].map((status) => (
                 <Pressable
                   key={status}
                   onPress={() => setPaymentStatus(status as any)}
-                  className={`px-3 py-2 rounded-full border ${paymentStatus === status
-                    ? "border-notion-purple bg-notion-purple/10"
-                    : "border-black/15 bg-white"
-                    }`}
+                  className={`px-3 py-2 rounded-full border ${
+                    paymentStatus === status
+                      ? "border-notion-purple bg-notion-purple/10"
+                      : "border-black/15 bg-white"
+                  }`}
                 >
                   <Text
-                    className={`text-sm ${paymentStatus === status
-                      ? "text-notion-purple font-medium"
-                      : "text-black/80"
-                      }`}
+                    className={`text-sm ${
+                      paymentStatus === status
+                        ? "text-notion-purple font-medium"
+                        : "text-black/80"
+                    }`}
                   >
                     {status}
                   </Text>
@@ -652,6 +745,6 @@ export default function BookingDetailsScreen() {
           </View>
         </View>
       </Modal>
-    </View >
+    </View>
   );
 }
