@@ -230,3 +230,27 @@ export interface PaginatedResponse<T> {
   limit: number;
   total: number;
 }
+
+export interface Banner {
+  id: string;
+  title: string;
+  subtitle: string;
+  ctaLabel: string;
+  targetType: "search" | "category" | "listing";
+  targetValue: string;
+  image?: string;
+}
+
+export interface CategoryItem {
+  name: string;
+  count: number;
+}
+
+export interface HomeResponseDto {
+  banners: Banner[];
+  categories: CategoryItem[];
+  recentlyAdded: Listing[];
+  availableToday: Listing[];
+  affordablePicks: Listing[];
+  popularThisWeek: Listing[];
+}

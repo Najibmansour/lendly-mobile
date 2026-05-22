@@ -1,145 +1,183 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, Text, View } from "react-native";
+import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
+import { useCallback, useState } from "react";
+import {
+    FlatList,
+    RefreshControl,
+    Text,
+    View
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { getListings } from "../../api/listings";
+import { getHome } from "../../api/listings";
 import { ListingCard } from "../../components/domain/ListingCard";
-import { TopNav } from "../../components/ui/top-nav";
-import { useDebounce } from "../../hooks/useDebounce";
+import { CategoryScroller } from "../../components/home/CategoryScroller";
+import { EmptySectionFallback } from "../../components/home/EmptySectionFallback";
+import { HeroBannerCarousel } from "../../components/home/HeroBannerCarousel";
+import { HomeHeader } from "../../components/home/HomeHeader";
+import { HomeSearchBar } from "../../components/home/HomeSearchBar";
+import { ListingSection } from "../../components/home/ListingSection";
+import { QuickFilterChips } from "../../components/home/QuickFilterChips";
+import { RecentlyAddedGrid } from "../../components/home/RecentlyAddedGrid";
+import { HomeSkeleton } from "../../components/ui/home-skeleton";
+
+const CITY = "Paris"; // TODO: Make this dynamic based on user preference or location
+const LIMIT_PER_SECTION = 10;
 
 export default function HomeScreen() {
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("");
-  const [city, setCity] = useState("");
-  const [area, setArea] = useState("");
-  const [sort, setSort] = useState<"newest" | "price">("newest");
-  const debouncedSearch = useDebounce(search, 500);
-
-  const filters = useMemo(
-    () => ({ search: debouncedSearch, category, city, sort }),
-    [debouncedSearch, category, city, sort],
-  );
+  const router = useRouter();
+  const [refreshing, setRefreshing] = useState(false);
 
   const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
+    data: homeData,
     isLoading,
     isError,
     error,
     refetch,
-  } = useInfiniteQuery({
-    queryKey: ["listings", filters],
-    queryFn: async ({ pageParam = 1 }: { pageParam?: number }) => {
-      try {
-        const result = await getListings({
-          search: filters.search,
-          category: filters.category,
-          city: filters.city,
-          page: pageParam,
-          limit: 20,
-          sort: filters.sort,
-        });
-        console.log("Listings API response page:", pageParam, result);
-        if (!result || !result.items) {
-          console.warn("Invalid API response structure:", result);
-          return {
-            items: [],
-            page: pageParam,
-            limit: 10,
-            total: 0,
-          };
-        }
-        return result;
-      } catch (error) {
-        console.error("Error fetching listings:", error);
-        throw error;
-      }
-    },
-    getNextPageParam: (lastPage: any) => {
-      if (lastPage && lastPage.items) {
-        const lastPageNum = lastPage.page || 1;
-        const total = lastPage.total || 0;
-        const limit = lastPage.limit || 10;
-        const totalPages = Math.ceil(total / limit);
-        if (lastPageNum < totalPages) {
-          return lastPageNum + 1;
-        }
-      }
-      return undefined;
-    },
-    initialPageParam: 1,
+  } = useQuery({
+    queryKey: ["home", CITY],
+    queryFn: () => getHome(CITY, LIMIT_PER_SECTION),
   });
 
-  const listings = data?.pages?.flatMap((page: any) => page?.items || []) || [];
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await refetch();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [refetch]);
+
+  const handleAvailableTodaySeeAll = () => {
+    const params = new URLSearchParams();
+    params.append("city", CITY);
+    params.append("availability", "today");
+    router.push(`/browse?${params.toString()}`);
+  };
+
+  const handleAffordablePicksSeeAll = () => {
+    const params = new URLSearchParams();
+    params.append("city", CITY);
+    params.append("sort", "price");
+    router.push(`/browse?${params.toString()}`);
+  };
+
+  const handleFeaturedThisWeekSeeAll = () => {
+    const params = new URLSearchParams();
+    params.append("city", CITY);
+    router.push(`/browse?${params.toString()}`);
+  };
+
+  const handleRecentlyAddedSeeAll = () => {
+    const params = new URLSearchParams();
+    params.append("city", CITY);
+    params.append("sort", "newest");
+    router.push(`/browse?${params.toString()}`);
+  };
+
+  if (isLoading) {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+        <HomeSkeleton />
+      </SafeAreaView>
+    );
+  }
+
+  if (isError) {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+        <View className="flex-1 justify-center items-center px-4">
+          <Text className="text-lg font-semibold text-red-600 mb-2">
+            Error loading homepage
+          </Text>
+          <Text className="text-center text-neutral-600 mb-6">
+            {error instanceof Error ? error.message : "Unknown error occurred"}
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const isEmpty =
+    !homeData ||
+    ((!homeData.banners || homeData.banners.length === 0) &&
+      (!homeData.categories || homeData.categories.length === 0) &&
+      (!homeData.recentlyAdded || homeData.recentlyAdded.length === 0) &&
+      (!homeData.availableToday || homeData.availableToday.length === 0) &&
+      (!homeData.affordablePicks || homeData.affordablePicks.length === 0) &&
+      (!homeData.popularThisWeek || homeData.popularThisWeek.length === 0));
+
+  if (isEmpty) {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+        <HomeHeader city={CITY} />
+        <EmptySectionFallback city={CITY} />
+      </SafeAreaView>
+    );
+  }
+
+  // For the main feed, use recentlyAdded items initially
+  const feedItems = homeData?.recentlyAdded || [];
+
   return (
     <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
-      <TopNav
-        search={search}
-        category={category}
-        city={city}
-        area={area}
-        sort={sort}
-        onSearchChange={setSearch}
-        onCategoryChange={setCategory}
-        onCityChange={(value) => {
-          setCity(value);
-          setArea("");
-        }}
-        onAreaChange={setArea}
-        onSortChange={setSort}
-      />
-
-      {isLoading ? (
-        <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#7c3aed" />
-        </View>
-      ) : isError ? (
-        <View className="flex-1 justify-center items-center p-4">
-          <Text className="text-destructive text-center mb-2">
-            Error loading listings
-          </Text>
-          <Text className="text-notion-warm-gray-500 text-center text-sm">
-            {error instanceof Error ? error.message : "Unknown error"}
-          </Text>
-        </View>
-      ) : listings.length === 0 ? (
-        <View className="flex-1 justify-center items-center py-20">
-          <Text className="text-notion-warm-gray-500">No listings found</Text>
-        </View>
-      ) : (
-        <FlatList
-          data={listings}
-          renderItem={({ item }) => (
-            <View className="flex-1" style={{ minWidth: 0 }}>
-              <ListingCard listing={item} />
+      <FlatList
+        ListHeaderComponent={
+          <View>
+            <HomeHeader city={CITY} />
+            <HomeSearchBar
+              onSearchPress={() => router.push(`/browse?city=${CITY}`)}
+              onFilterPress={() => router.push(`/browse?city=${CITY}`)}
+            />
+            <QuickFilterChips city={CITY} />
+            <HeroBannerCarousel banners={homeData?.banners || []} />
+            <CategoryScroller
+              categories={homeData?.categories || []}
+              city={CITY}
+            />
+            <ListingSection
+              title="Available Today"
+              subtitle="Ready to rent in Paris"
+              items={homeData?.availableToday || []}
+              onSeeAll={handleAvailableTodaySeeAll}
+            />
+            <ListingSection
+              title="Affordable Picks"
+              subtitle="Lowest prices in Paris"
+              items={homeData?.affordablePicks || []}
+              onSeeAll={handleAffordablePicksSeeAll}
+            />
+            <ListingSection
+              title="Featured This Week"
+              subtitle="Items worth checking out"
+              items={homeData?.popularThisWeek || []}
+              onSeeAll={handleFeaturedThisWeekSeeAll}
+            />
+            <RecentlyAddedGrid
+              items={homeData?.recentlyAdded || []}
+              onSeeAll={handleRecentlyAddedSeeAll}
+            />
+            <View className="px-4 py-3">
+              <Text className="text-lg font-semibold text-black/95 mb-2">
+                More Items in Paris
+              </Text>
             </View>
-          )}
-          keyExtractor={(item) => item.id}
-          numColumns={2}
-          contentContainerStyle={{
-            paddingHorizontal: 8,
-            paddingBottom: 120,
-            paddingTop: 12,
-          }}
-          columnWrapperStyle={{ justifyContent: "space-between" }}
-          onEndReached={() => {
-            if (hasNextPage && !isFetchingNextPage) {
-              fetchNextPage();
-            }
-          }}
-          onEndReachedThreshold={0.5}
-          ListFooterComponent={
-            isFetchingNextPage ? (
-              <View className="py-4 items-center">
-                <ActivityIndicator size="small" color="#7c3aed" />
-              </View>
-            ) : null
-          }
-          scrollEnabled={true}
-        />
-      )}
+          </View>
+        }
+        data={feedItems}
+        renderItem={({ item }) => (
+          <View className="w-1/2">
+            <ListingCard listing={item} />
+          </View>
+        )}
+        keyExtractor={(item) => item.id}
+        numColumns={2}
+        contentContainerStyle={{ paddingHorizontal: 4, paddingBottom: 120 }}
+        columnWrapperStyle={{ gap: 4 }}
+        scrollEventThrottle={16}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      />
     </SafeAreaView>
   );
 }

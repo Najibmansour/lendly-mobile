@@ -1,14 +1,30 @@
 import {
-  AvailabilityCalendar,
-  AvailabilityBlock,
-  AvailabilityBlockDto,
-  CreateListingDto,
-  Listing,
-  ListingFilters,
-  PaginatedResponse,
-  UpdateListingDto,
+    AvailabilityBlock,
+    AvailabilityBlockDto,
+    AvailabilityCalendar,
+    CreateListingDto,
+    HomeResponseDto,
+    Listing,
+    ListingFilters,
+    PaginatedResponse,
+    UpdateListingDto,
 } from "../types/api";
 import { apiClient } from "./client";
+
+export const getHome = async (
+  city: string,
+  limitPerSection?: number,
+): Promise<HomeResponseDto> => {
+  const params = new URLSearchParams();
+  params.append("city", city);
+  if (limitPerSection)
+    params.append("limitPerSection", limitPerSection.toString());
+
+  const response = await apiClient.get<HomeResponseDto>(
+    `/home?${params.toString()}`,
+  );
+  return response.data;
+};
 
 export const getListings = async (
   filters: ListingFilters,

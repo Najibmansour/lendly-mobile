@@ -1,0 +1,193 @@
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { useLocalSearchParams } from "expo-router";
+import { useCallback, useMemo, useState } from "react";
+import {
+    ActivityIndicator,
+    FlatList,
+    RefreshControl,
+    Text,
+    View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { getListings } from "../api/listings";
+import { ListingCard } from "../components/domain/ListingCard";
+import { HomeSkeleton } from "../components/ui/home-skeleton";
+import { SectionHeader } from "../components/ui/section-header";
+import { useDebounce } from "../hooks/useDebounce";
+
+export default function BrowseScreen() {
+  const params = useLocalSearchParams();
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Extract filter params
+  const city = (params.city as string) || "Paris";
+  const category = (params.category as string) || "";
+  const search = (params.search as string) || "";
+  const availability = (params.availability as string) || "";
+  const sort = (params.sort as string) || "newest";
+
+  const debouncedSearch = useDebounce(search, 500);
+
+  const filters = useMemo(
+    () => ({
+      search: debouncedSearch,
+      category,
+      city,
+      sort: sort as "newest" | "price",
+    }),
+    [debouncedSearch, category, city, sort],
+  );
+
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useInfiniteQuery({
+    queryKey: ["browse-listings", filters],
+    queryFn: async ({ pageParam = 1 }: { pageParam?: number }) => {
+      try {
+        const result = await getListings({
+          search: filters.search,
+          category: filters.category,
+          city: filters.city,
+          page: pageParam,
+          limit: 20,
+          sort: filters.sort,
+        });
+
+        if (!result || !result.items) {
+          return {
+            items: [],
+            page: pageParam,
+            limit: 20,
+            total: 0,
+          };
+        }
+        return result;
+      } catch (error) {
+        console.error("Error fetching listings:", error);
+        throw error;
+      }
+    },
+    getNextPageParam: (lastPage) => {
+      if (lastPage && lastPage.items) {
+        const lastPageNum = lastPage.page || 1;
+        const total = lastPage.total || 0;
+        const limit = lastPage.limit || 20;
+        const totalPages = Math.ceil(total / limit);
+        if (lastPageNum < totalPages) {
+          return lastPageNum + 1;
+        }
+      }
+      return undefined;
+    },
+    initialPageParam: 1,
+  });
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await refetch();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [refetch]);
+
+  const listings = data?.pages?.flatMap((page) => page?.items || []) || [];
+
+  // Generate filter description
+  let filterDescription = city;
+  if (category) {
+    filterDescription += ` • ${category.charAt(0).toUpperCase() + category.slice(1)}`;
+  }
+  if (search) {
+    filterDescription += ` • "${search}"`;
+  }
+
+  if (isLoading) {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+        <HomeSkeleton />
+      </SafeAreaView>
+    );
+  }
+
+  if (isError) {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+        <View className="px-4 py-4">
+          <SectionHeader title="Browse" />
+        </View>
+        <View className="flex-1 justify-center items-center px-4">
+          <Text className="text-lg font-semibold text-red-600 mb-2">
+            Error loading listings
+          </Text>
+          <Text className="text-center text-neutral-600">
+            {error instanceof Error ? error.message : "Unknown error"}
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+      <FlatList
+        ListHeaderComponent={
+          <View className="px-4 py-4">
+            <SectionHeader title="Browse Listings" />
+            <Text className="text-sm text-neutral-600 mt-2">
+              {filterDescription}
+            </Text>
+            {listings.length > 0 && (
+              <Text className="text-xs text-neutral-500 mt-1">
+                {listings.length} items
+              </Text>
+            )}
+          </View>
+        }
+        data={listings}
+        renderItem={({ item }) => (
+          <View className="w-1/2">
+            <ListingCard listing={item} />
+          </View>
+        )}
+        keyExtractor={(item) => item.id}
+        numColumns={2}
+        contentContainerStyle={{ paddingHorizontal: 4, paddingBottom: 120 }}
+        columnWrapperStyle={{ gap: 4 }}
+        scrollEventThrottle={16}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+        onEndReached={() => {
+          if (hasNextPage && !isFetchingNextPage) {
+            fetchNextPage();
+          }
+        }}
+        onEndReachedThreshold={0.5}
+        ListEmptyComponent={
+          !isLoading ? (
+            <View className="flex-1 justify-center items-center py-16">
+              <Text className="text-neutral-600 text-center">
+                No listings found matching your filters
+              </Text>
+            </View>
+          ) : null
+        }
+        ListFooterComponent={
+          isFetchingNextPage ? (
+            <View className="py-6 items-center">
+              <ActivityIndicator size="small" color="#7c3aed" />
+            </View>
+          ) : null
+        }
+      />
+    </SafeAreaView>
+  );
+}
