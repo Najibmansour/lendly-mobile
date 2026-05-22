@@ -4,8 +4,9 @@ import { Platform } from "react-native";
 
 const localHost =
   Platform.OS === "android"
-    ? "http://192.168.1.10:3000"
-    : "http://localhost:3000";
+    ? "http://192.168.1.2:3000"
+    : // ? "https://lendlyapi.duckdns.org"
+      "http://localhost:3000";
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || `${localHost}/v1`;
 
@@ -43,17 +44,62 @@ apiClient.interceptors.request.use(
   async (config) => {
     // Ideally we rely on the state-set token, but for safety we can read from store if missing
     // or just rely on the `setAuthToken` helper being called by AuthContext.
-    // For specific secure paths, we might want to ensure token is present.
-    debugger;
     return config;
   },
   (error) => Promise.reject(error),
 );
 
+export const getApiErrorMessage = (error: any): string => {
+  const status = error?.response?.status;
+  const message = error?.response?.data?.message || error?.message;
+  debugger;
+  console.log(error);
+  if (status === 400) {
+    if (
+      typeof message === "string" &&
+      message.toLowerCase().includes("consent")
+    ) {
+      return "You must accept the Terms of Service and Privacy Policy to create an account.";
+    }
+    debugger;
+    return "Please check your information and try again.";
+  }
+
+  if (status === 401) {
+    return "Your session has expired. Please log in again.";
+  }
+
+  if (status === 403) {
+    return "You do not have permission to perform this action.";
+  }
+
+  if (status === 404) {
+    return "This resource could not be found.";
+  }
+
+  if (status >= 500) {
+    return "Something went wrong. Please try again later.";
+  }
+
+  if (
+    error?.code === "ECONNABORTED" ||
+    message?.toLowerCase()?.includes("timeout")
+  ) {
+    return "Request timed out. Please check your connection.";
+  }
+
+  if (error?.message?.toLowerCase()?.includes("network")) {
+    return "Network error. Please check your connection.";
+  }
+
+  return typeof message === "string"
+    ? message
+    : "Something went wrong. Please try again.";
+};
+
 apiClient.interceptors.response.use(
   (response) => {
-    debugger;
-    return response
+    return response;
   },
   async (error) => {
     const originalRequest = error.config;

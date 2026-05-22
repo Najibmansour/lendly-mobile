@@ -1,16 +1,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useRouter } from "expo-router";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { Alert, ScrollView, Text, View } from "react-native";
 import * as z from "zod";
+import { getApiErrorMessage } from "../../api/client";
 import { Button } from "../../components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
 } from "../../components/ui/card";
 import { Checkbox } from "../../components/ui/checkbox";
 import { Input } from "../../components/ui/input";
@@ -20,15 +21,23 @@ const registerSchema = z.object({
   firstName: z.string().min(2, "First name is required"),
   lastName: z.string().min(2, "Last name is required"),
   email: z.string().email("Invalid email address"),
-  phone: z.string().regex(/^\+[1-9]\d{1,14}$/, "Phone number must include country code and be in E.164 format (e.g., +1234567890)"),
+  phone: z
+    .string()
+    .regex(
+      /^\+[1-9]\d{1,14}$/,
+      "Phone number must include country code and be in E.164 format (e.g., +1234567890)",
+    ),
   password: z.string().min(6, "Password must be at least 6 characters"),
-  agreedToTos: z.boolean().refine((val) => val === true, {
-    message: "You must agree to the Terms of Service",
+  acceptTerms: z.boolean().refine((val) => val === true, {
+    message: "You must accept the Terms of Service.",
+  }),
+  acceptPrivacy: z.boolean().refine((val) => val === true, {
+    message: "You must accept the Privacy Policy.",
   }),
   tosLocale: z.string().default("en"),
 });
 
-type RegisterFormData = z.infer<typeof registerSchema>;
+type RegisterFormData = z.input<typeof registerSchema>;
 
 export default function RegisterScreen() {
   const { signUp, isLoading } = useAuth();
@@ -45,20 +54,18 @@ export default function RegisterScreen() {
       email: "",
       phone: "",
       password: "",
-      agreedToTos: false,
+      acceptTerms: false,
+      acceptPrivacy: false,
       tosLocale: "en",
     },
   });
 
-  const onSubmit = async (data: RegisterFormData) => {
+  const onSubmit: SubmitHandler<RegisterFormData> = async (data) => {
     try {
       await signUp(data);
-      // Navigate to home after successful sign up
       router.replace("/(tabs)/home");
     } catch (error: any) {
-      const msg = error.response?.data?.message;
-      const errorMessage = Array.isArray(msg) ? msg.join('\n') : (msg || "Something went wrong");
-
+      const errorMessage = getApiErrorMessage(error);
       Alert.alert("Registration Failed", errorMessage);
     }
   };
@@ -162,15 +169,43 @@ export default function RegisterScreen() {
           />
           <Controller
             control={control}
-            name="agreedToTos"
+            name="acceptTerms"
             render={({ field: { onChange, value } }) => (
               <Checkbox
                 checked={value}
                 onCheckedChange={onChange}
-                error={errors.agreedToTos?.message}
+                error={errors.acceptTerms?.message}
                 label={
                   <Text className="text-black/95 text-base flex-wrap shrink">
-                    I agree to the <Text className="text-notion-purple underline">Terms of Service</Text>
+                    I accept the{" "}
+                    <Text
+                      className="text-notion-purple underline"
+                      onPress={() => router.push("/legal/terms" as any)}
+                    >
+                      Terms of Service
+                    </Text>
+                  </Text>
+                }
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="acceptPrivacy"
+            render={({ field: { onChange, value } }) => (
+              <Checkbox
+                checked={value}
+                onCheckedChange={onChange}
+                error={errors.acceptPrivacy?.message}
+                label={
+                  <Text className="text-black/95 text-base flex-wrap shrink">
+                    I accept the{" "}
+                    <Text
+                      className="text-notion-purple underline"
+                      onPress={() => router.push("/legal/privacy" as any)}
+                    >
+                      Privacy Policy
+                    </Text>
                   </Text>
                 }
               />

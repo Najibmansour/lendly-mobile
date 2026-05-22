@@ -25,7 +25,10 @@ export interface User {
   role: string;
   createdAt: string;
   acceptedTosId?: string;
-  acceptedTos?: TosVersion & { isActive: boolean; requiresReacceptance: boolean };
+  acceptedTos?: TosVersion & {
+    isActive: boolean;
+    requiresReacceptance: boolean;
+  };
 }
 
 export interface AuthResponse {
@@ -133,8 +136,25 @@ export interface RegisterDto {
   firstName: string;
   lastName: string;
   phone: string;
-  agreedToTos: boolean;
-  tosLocale: string;
+  acceptTerms: boolean;
+  acceptPrivacy: boolean;
+  tosLocale?: string;
+}
+
+export interface MyDataResponse {
+  user: {
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    phone?: string | null;
+    role: "USER" | "ADMIN" | string;
+    termsAcceptedAt?: string | null;
+    privacyAcceptedAt?: string | null;
+    consentVersion?: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
 }
 
 export interface CreateListingDto {

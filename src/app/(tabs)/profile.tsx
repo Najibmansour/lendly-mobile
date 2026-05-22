@@ -63,11 +63,20 @@ export default function ProfileScreen() {
 
         <View className="mt-6 p-4 bg-notion-warm-white rounded-notion border border-black/10">
           <View className="flex-row items-center mb-2">
-            <FileText size={18} className="text-black/80 mr-2" color="#615d59" />
-            <Text className="text-lg font-medium text-black/95">Legal & Policies</Text>
+            <FileText
+              size={18}
+              className="text-black/80 mr-2"
+              color="#615d59"
+            />
+            <Text className="text-lg font-medium text-black/95">
+              Legal & Policies
+            </Text>
           </View>
           <Text className="text-notion-warm-gray-500 mb-1">
-            Terms of Service Version: {user.acceptedTos?.version || latestTos?.tosVersion?.version || "Unknown"}
+            Terms of Service Version:{" "}
+            {user.acceptedTos?.version ||
+              latestTos?.tosVersion?.version ||
+              "Unknown"}
           </Text>
           {latestTos && (
             <Text className="text-notion-warm-gray-500 text-sm">
@@ -79,6 +88,47 @@ export default function ProfileScreen() {
               Update required: You must accept the latest Terms of Service.
             </Text>
           )}
+        </View>
+
+        <View className="mt-4 space-y-2">
+          <TouchableOpacity
+            className="flex-row items-center p-4 bg-white rounded-notion border border-black/10"
+            onPress={() => router.push("/legal/privacy" as any)}
+          >
+            <Text className="text-lg font-medium text-black/95">
+              Privacy Policy
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="flex-row items-center p-4 bg-white rounded-notion border border-black/10"
+            onPress={() => router.push("/legal/terms" as any)}
+          >
+            <Text className="text-lg font-medium text-black/95">
+              Terms of Service
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="flex-row items-center p-4 bg-white rounded-notion border border-black/10"
+            onPress={() => router.push("/legal/retention" as any)}
+          >
+            <Text className="text-lg font-medium text-black/95">
+              Data Retention Policy
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="flex-row items-center p-4 bg-white rounded-notion border border-black/10"
+            onPress={() => router.push("/profile/my-data" as any)}
+          >
+            <Text className="text-lg font-medium text-black/95">My Data</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="flex-row items-center p-4 bg-white rounded-notion border border-red-200"
+            onPress={() => router.push("/profile/delete-account" as any)}
+          >
+            <Text className="text-lg font-medium text-red-700">
+              Request Account Deletion
+            </Text>
+          </TouchableOpacity>
         </View>
 
         <View className="mt-8">
