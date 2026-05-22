@@ -246,11 +246,15 @@ export interface CategoryItem {
   count: number;
 }
 
-export interface HomeResponseDto {
+export interface Sections {
   banners: Banner[];
   categories: CategoryItem[];
   recentlyAdded: Listing[];
   availableToday: Listing[];
   affordablePicks: Listing[];
   popularThisWeek: Listing[];
+}
+
+export interface HomeResponseDto {
+  sections: Sections;
 }

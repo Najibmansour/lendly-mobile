@@ -8,34 +8,19 @@ interface ListingCardProps {
   listing: Listing;
 }
 
-function formatPrice(price: any): string {
-  if (price === undefined || price === null) {
-    return "Contact";
-  }
-
-  // Convert to number if it's a string
-  const numPrice =
-    typeof price === "string" ? parseFloat(price) : Number(price);
-
-  // Check if it's a valid number
-  if (isNaN(numPrice) || numPrice <= 0) {
-    return "Contact";
-  }
-
-  return `€${numPrice.toFixed(2)}`;
+function formatPrice(price: number | string | undefined | null): string {
+  if (price == null || price === "") return "N/A";
+  const normalized = typeof price === "string" ? Number(price) : price;
+  if (Number.isNaN(normalized)) return "N/A";
+  return `€${normalized.toFixed(2)}`;
 }
 
 export function ListingCard({ listing }: ListingCardProps) {
-  // Get the first available price from the listing
   const displayPrice =
-    listing.pricePerDay ||
-    listing.hourlyRate ||
-    listing.dailyRate ||
+    listing.pricePerDay ??
+    listing.hourlyRate ??
+    listing.dailyRate ??
     listing.weeklyRate;
-
-  const priceLabel = displayPrice
-    ? `From ${formatPrice(displayPrice)}`
-    : "Contact";
 
   return (
     <Link href={`/listing/${listing.id}`} asChild>
@@ -55,7 +40,7 @@ export function ListingCard({ listing }: ListingCardProps) {
             )}
             <View className="absolute top-3 right-3 bg-white/95 px-3 py-1.5 rounded-lg shadow-sm border border-black/5">
               <Text className="text-black/95 text-xs font-bold">
-                {priceLabel}
+                {displayPrice ? `From ${formatPrice(displayPrice)}` : "Contact"}
               </Text>
             </View>
             <TouchableOpacity className="absolute top-3 left-3 p-2 bg-white/95 rounded-lg shadow-sm">
