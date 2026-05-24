@@ -3,12 +3,8 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import * as z from "zod";
-import {
-    CATEGORIES,
-    CONDITIONS,
-    ListingFormData,
-    TAGS,
-} from "../../../types/listing";
+import { CategoryDetail, TagDetail } from "../../../types/api";
+import { CONDITIONS, ListingFormData } from "../../../types/listing";
 import { Badge } from "../../ui/badge";
 import { Button } from "../../ui/button";
 import { Input } from "../../ui/input";
@@ -22,7 +18,7 @@ const basicInfoSchema = z.object({
     .string()
     .min(20, "Description must be at least 20 characters")
     .max(1000, "Description too long"),
-  category: z.string().min(1, "Category is required"),
+  categoryId: z.string().min(1, "Category is required"),
   condition: z.string().min(1, "Condition is required"),
 });
 
@@ -30,12 +26,20 @@ type BasicInfoFormData = z.infer<typeof basicInfoSchema>;
 
 interface BasicInfoStepProps {
   data: ListingFormData;
+  categories: CategoryDetail[];
+  tags: TagDetail[];
   onUpdate: (updates: Partial<ListingFormData>) => void;
   onNext: () => void;
 }
 
-export function BasicInfoStep({ data, onUpdate, onNext }: BasicInfoStepProps) {
-  const [selectedTags, setSelectedTags] = useState<string[]>(data.tags);
+export function BasicInfoStep({
+  data,
+  categories,
+  tags,
+  onUpdate,
+  onNext,
+}: BasicInfoStepProps) {
+  const [selectedTagIds, setSelectedTagIds] = useState<string[]>(data.tagIds);
 
   const {
     control,
@@ -48,7 +52,7 @@ export function BasicInfoStep({ data, onUpdate, onNext }: BasicInfoStepProps) {
     defaultValues: {
       title: data.title,
       description: data.description,
-      category: data.category,
+      categoryId: data.categoryId,
       condition: data.condition,
     },
     mode: "onChange",
@@ -56,19 +60,25 @@ export function BasicInfoStep({ data, onUpdate, onNext }: BasicInfoStepProps) {
 
   const title = watch("title");
   const description = watch("description");
-  const category = watch("category");
+  const categoryId = watch("categoryId");
   const condition = watch("condition");
 
-  const toggleTag = (tag: string) => {
-    setSelectedTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
-    );
+  const toggleTag = (tagId: string) => {
+    setSelectedTagIds((prev) => {
+      if (prev.includes(tagId)) {
+        return prev.filter((t) => t !== tagId);
+      }
+      if (prev.length >= 5) {
+        return prev;
+      }
+      return [...prev, tagId];
+    });
   };
 
   const onSubmit = (formData: BasicInfoFormData) => {
     onUpdate({
       ...formData,
-      tags: selectedTags,
+      tagIds: selectedTagIds,
     });
     onNext();
   };
@@ -128,29 +138,37 @@ export function BasicInfoStep({ data, onUpdate, onNext }: BasicInfoStepProps) {
               Category
             </Text>
             <View className="flex-row flex-wrap gap-2">
-              {CATEGORIES.map((cat) => (
-                <TouchableOpacity
-                  key={cat}
-                  onPress={() => setValue("category", cat)}
-                  className={`px-3 py-2 rounded-md border ${
-                    category === cat
-                      ? "bg-notion-badge-bg border-notion-purple"
-                      : "bg-white border-gray-200"
-                  }`}
-                >
-                  <Text
-                    className={`text-sm ${
-                      category === cat ? "text-notion-purple" : "text-black/95"
+              {categories.length === 0 ? (
+                <Text className="text-sm text-notion-warm-gray-400">
+                  Loading categories...
+                </Text>
+              ) : (
+                categories.map((cat) => (
+                  <TouchableOpacity
+                    key={cat.id}
+                    onPress={() => setValue("categoryId", cat.id)}
+                    className={`px-3 py-2 rounded-md border ${
+                      categoryId === cat.id
+                        ? "bg-notion-badge-bg border-notion-purple"
+                        : "bg-white border-gray-200"
                     }`}
                   >
-                    {cat}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+                    <Text
+                      className={`text-sm ${
+                        categoryId === cat.id
+                          ? "text-notion-purple"
+                          : "text-black/95"
+                      }`}
+                    >
+                      {cat.name}
+                    </Text>
+                  </TouchableOpacity>
+                ))
+              )}
             </View>
-            {errors.category && (
+            {errors.categoryId && (
               <Text className="text-sm text-red-500 mt-1">
-                {errors.category.message}
+                {errors.categoryId.message}
               </Text>
             )}
           </View>
@@ -194,35 +212,44 @@ export function BasicInfoStep({ data, onUpdate, onNext }: BasicInfoStepProps) {
               Tags (Optional)
             </Text>
             <View className="flex-row flex-wrap gap-2">
-              {TAGS.map((tag) => (
-                <TouchableOpacity
-                  key={tag}
-                  onPress={() => toggleTag(tag)}
-                  className={`px-3 py-2 rounded-full border ${
-                    selectedTags.includes(tag)
-                      ? "bg-notion-badge-bg border-notion-purple"
-                      : "bg-white border-gray-200"
-                  }`}
-                >
-                  <Text
-                    className={`text-sm ${
-                      selectedTags.includes(tag)
-                        ? "text-notion-purple"
-                        : "text-black/95"
+              {tags.length === 0 ? (
+                <Text className="text-sm text-notion-warm-gray-400">
+                  Loading tags...
+                </Text>
+              ) : (
+                tags.map((tag) => (
+                  <TouchableOpacity
+                    key={tag.id}
+                    onPress={() => toggleTag(tag.id)}
+                    className={`px-3 py-2 rounded-full border ${
+                      selectedTagIds.includes(tag.id)
+                        ? "bg-notion-badge-bg border-notion-purple"
+                        : "bg-white border-gray-200"
                     }`}
                   >
-                    {tag}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+                    <Text
+                      className={`text-sm ${
+                        selectedTagIds.includes(tag.id)
+                          ? "text-notion-purple"
+                          : "text-black/95"
+                      }`}
+                    >
+                      {tag.name}
+                    </Text>
+                  </TouchableOpacity>
+                ))
+              )}
             </View>
-            {selectedTags.length > 0 && (
+            {selectedTagIds.length > 0 && (
               <View className="flex-row flex-wrap gap-2 mt-3">
-                {selectedTags.map((tag) => (
-                  <Badge key={tag} variant="pill">
-                    {tag}
-                  </Badge>
-                ))}
+                {selectedTagIds.map((tagId) => {
+                  const tag = tags.find((item) => item.id === tagId);
+                  return (
+                    <Badge key={tagId} variant="pill">
+                      {tag?.name ?? tagId}
+                    </Badge>
+                  );
+                })}
               </View>
             )}
           </View>

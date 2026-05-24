@@ -1,8 +1,8 @@
-import { CATEGORIES } from "@/src/types/listing";
 import { SlidersHorizontal } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import locations from "../../data/locations.json";
+import { useTaxonomy } from "../../hooks/useTaxonomy";
 import { Input } from "./input";
 
 const SORT_OPTIONS = [
@@ -47,6 +47,9 @@ export function ListingSearch({
     return location?.areas || [];
   }, [city]);
 
+  const { data: taxonomy } = useTaxonomy();
+  const categoryOptions = useMemo(() => taxonomy?.categories ?? [], [taxonomy]);
+
   return (
     <View className="bg-white rounded-[28px] p-3  shadow-sm ">
       {/* Quick Search Header */}
@@ -88,30 +91,36 @@ export function ListingSearch({
                 )}
               </View>
               <View className="flex-row flex-wrap gap-2">
-                {CATEGORIES.map((option) => {
-                  const selected = option === category;
-                  return (
-                    <TouchableOpacity
-                      key={option}
-                      onPress={() => onCategoryChange(option)}
-                      className={`rounded-full border px-3 py-2 min-w-[80px] items-center ${
-                        selected
-                          ? "border-notion-purple bg-notion-purple/10"
-                          : "border-black/10 bg-white"
-                      }`}
-                    >
-                      <Text
-                        className={`text-sm font-medium text-center ${
+                {categoryOptions.length === 0 ? (
+                  <Text className="text-sm text-notion-warm-gray-400">
+                    Loading categories...
+                  </Text>
+                ) : (
+                  categoryOptions.map((option) => {
+                    const selected = option.slug === category;
+                    return (
+                      <TouchableOpacity
+                        key={option.id}
+                        onPress={() => onCategoryChange(option.slug)}
+                        className={`rounded-full border px-3 py-2 min-w-[80px] items-center ${
                           selected
-                            ? "text-notion-purple"
-                            : "text-notion-warm-gray-700"
+                            ? "border-notion-purple bg-notion-purple/10"
+                            : "border-black/10 bg-white"
                         }`}
                       >
-                        {option}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
+                        <Text
+                          className={`text-sm font-medium text-center ${
+                            selected
+                              ? "text-notion-purple"
+                              : "text-notion-warm-gray-700"
+                          }`}
+                        >
+                          {option.name}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })
+                )}
               </View>
             </View>
 

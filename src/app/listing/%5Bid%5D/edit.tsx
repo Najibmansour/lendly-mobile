@@ -1,6 +1,7 @@
 import { getListing, updateListing } from "@/src/api/listings";
 import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
+import { useTaxonomy } from "@/src/hooks/useTaxonomy";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
@@ -13,6 +14,7 @@ const editListingSchema = z.object({
   title: z.string().min(5),
   description: z.string().min(20),
   category: z.string().min(2),
+  categoryId: z.string().optional(),
   city: z.string().min(2),
   imageUrl: z.preprocess(
     (value) => (value === "" ? undefined : value),
@@ -45,6 +47,8 @@ export default function EditListingScreen() {
     enabled: !!id,
   });
 
+  const { data: taxonomy } = useTaxonomy();
+
   const {
     control,
     handleSubmit,
@@ -56,10 +60,17 @@ export default function EditListingScreen() {
 
   useEffect(() => {
     if (listing) {
+      const matchedCategory = taxonomy?.categories?.find(
+        (category) =>
+          category.slug === listing.category ||
+          category.name === listing.category,
+      );
+
       reset({
         title: listing.title,
         description: listing.description,
         category: listing.category,
+        categoryId: matchedCategory?.id,
         city: listing.city,
         imageUrl: listing.imageUrl ?? "",
         hourlyRate: listing.hourlyRate,
@@ -67,13 +78,14 @@ export default function EditListingScreen() {
         weeklyRate: listing.weeklyRate,
       });
     }
-  }, [listing, reset]);
+  }, [listing, reset, taxonomy]);
 
   const { mutate, isPending } = useMutation({
     mutationFn: (data: EditListingFormData) =>
       updateListing(id!, {
         ...data,
         imageUrl: data.imageUrl || undefined,
+        category: data.category,
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["listing", id] });

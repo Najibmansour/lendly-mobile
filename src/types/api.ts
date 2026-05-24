@@ -44,8 +44,10 @@ export interface Listing {
   description: string;
   pricePerDay: number;
   category: string;
+  categoryId?: string;
   condition: string;
   tags: string[];
+  tagIds?: string[];
   images: string[];
   imageUrl?: string;
   hourlyRate?: number;
@@ -59,6 +61,29 @@ export interface Listing {
   owner?: User;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface CategoryDetail {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  icon?: string;
+  color?: string;
+  sortOrder?: number;
+}
+
+export interface TagDetail {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  sortOrder?: number;
+}
+
+export interface TaxonomyResponse {
+  categories: CategoryDetail[];
+  tags: TagDetail[];
 }
 
 export interface AvailabilityBlock {
@@ -160,9 +185,11 @@ export interface MyDataResponse {
 export interface CreateListingDto {
   title: string;
   description: string;
-  category: string;
+  categoryId: string;
+  category?: string;
   condition: string;
-  tags: string[];
+  tagIds: string[];
+  tags?: string[];
   city: string;
   images: string[];
   imageUrl?: string;

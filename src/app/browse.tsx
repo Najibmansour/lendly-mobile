@@ -14,6 +14,7 @@ import { ListingCard } from "../components/domain/ListingCard";
 import { HomeSkeleton } from "../components/ui/home-skeleton";
 import { SectionHeader } from "../components/ui/section-header";
 import { useDebounce } from "../hooks/useDebounce";
+import { useTaxonomy } from "../hooks/useTaxonomy";
 
 export default function BrowseScreen() {
   const params = useLocalSearchParams();
@@ -37,6 +38,15 @@ export default function BrowseScreen() {
     }),
     [debouncedSearch, category, city, sort],
   );
+
+  const { data: taxonomy } = useTaxonomy();
+
+  const categoryLabel = useMemo(() => {
+    if (!category || !taxonomy?.categories) return "";
+    return (
+      taxonomy.categories.find((item) => item.slug === category)?.name || ""
+    );
+  }, [category, taxonomy]);
 
   const {
     data,
@@ -103,7 +113,9 @@ export default function BrowseScreen() {
   // Generate filter description
   let filterDescription = city;
   if (category) {
-    filterDescription += ` • ${category.charAt(0).toUpperCase() + category.slice(1)}`;
+    filterDescription += ` • ${
+      categoryLabel || category.charAt(0).toUpperCase() + category.slice(1)
+    }`;
   }
   if (search) {
     filterDescription += ` • "${search}"`;

@@ -8,19 +8,33 @@ interface ListingCardProps {
   listing: Listing;
 }
 
-function formatPrice(price: number | string | undefined | null): string {
-  if (price == null || price === "") return "N/A";
-  const normalized = typeof price === "string" ? Number(price) : price;
-  if (Number.isNaN(normalized)) return "N/A";
-  return `€${normalized.toFixed(2)}`;
+function normalizePrice(
+  value: number | string | undefined | null,
+): number | undefined {
+  if (value == null) return undefined;
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : undefined;
+  }
+  if (typeof value === "string") {
+    const cleaned = value.replace(/[^0-9.-]+/g, "");
+    const parsed = parseFloat(cleaned);
+    return Number.isFinite(parsed) ? parsed : undefined;
+  }
+  return undefined;
+}
+
+function formatPrice(price: number | undefined): string {
+  if (price == null || Number.isNaN(price)) return "N/A";
+  return `€${price.toFixed(2)}`;
 }
 
 export function ListingCard({ listing }: ListingCardProps) {
-  const displayPrice =
+  const displayPrice = normalizePrice(
     listing.pricePerDay ??
-    listing.hourlyRate ??
-    listing.dailyRate ??
-    listing.weeklyRate;
+      listing.hourlyRate ??
+      listing.dailyRate ??
+      listing.weeklyRate,
+  );
 
   return (
     <Link href={`/listing/${listing.id}`} asChild>

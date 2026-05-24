@@ -11,7 +11,7 @@ const stepLabels = ["Basic Info", "Pricing", "Photos", "Location", "Review"];
 
 export function Stepper({ currentStep, totalSteps }: StepperProps) {
   return (
-    <View className="flex-row items-center justify-center mt-4">
+    <View className="flex-row items-center justify-center mt-4  ">
       {Array.from({ length: totalSteps }, (_, i) => {
         const stepNumber = (i + 1) as ListingStep;
         const isCompleted = stepNumber < currentStep;
@@ -19,7 +19,7 @@ export function Stepper({ currentStep, totalSteps }: StepperProps) {
 
         return (
           <React.Fragment key={stepNumber}>
-            <View className="flex-row items-center">
+            <View className="flex-row items-center ">
               <View
                 className={`w-8 h-8 rounded-full flex items-center justify-center ${
                   isCompleted

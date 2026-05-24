@@ -1,11 +1,14 @@
 import { DollarSign, MapPin } from "lucide-react-native";
 import { Image, ScrollView, Text, View } from "react-native";
+import { CategoryDetail, TagDetail } from "../../../types/api";
 import { ListingFormData } from "../../../types/listing";
 import { Badge } from "../../ui/badge";
 import { Button } from "../../ui/button";
 
 interface ReviewStepProps {
   data: ListingFormData;
+  categories: CategoryDetail[];
+  tags: TagDetail[];
   onSubmit: () => void;
   onPrev: () => void;
   isSubmitting: boolean;
@@ -13,6 +16,8 @@ interface ReviewStepProps {
 
 export function ReviewStep({
   data,
+  categories,
+  tags,
   onSubmit,
   onPrev,
   isSubmitting,
@@ -49,16 +54,22 @@ export function ReviewStep({
               {data.description}
             </Text>
             <View className="flex-row items-center space-x-2">
-              <Badge variant="pill">{data.category}</Badge>
+              <Badge variant="pill">
+                {categories.find((cat) => cat.id === data.categoryId)?.name ||
+                  "Category"}
+              </Badge>
               <Badge variant="pill">{data.condition}</Badge>
             </View>
-            {data.tags.length > 0 && (
+            {data.tagIds.length > 0 && (
               <View className="flex-row flex-wrap gap-2 mt-3">
-                {data.tags.map((tag) => (
-                  <Badge key={tag} variant="pill">
-                    {tag}
-                  </Badge>
-                ))}
+                {data.tagIds.map((tagId) => {
+                  const tag = tags.find((item) => item.id === tagId);
+                  return (
+                    <Badge key={tagId} variant="pill">
+                      {tag?.name ?? tagId}
+                    </Badge>
+                  );
+                })}
               </View>
             )}
           </View>

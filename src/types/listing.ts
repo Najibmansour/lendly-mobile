@@ -2,9 +2,9 @@ export interface ListingFormData {
   // Step 1: Basic Info
   title: string;
   description: string;
-  category: string;
+  categoryId: string;
   condition: string;
-  tags: string[];
+  tagIds: string[];
 
   // Step 2: Pricing
   pricing: {
@@ -39,25 +39,4 @@ export interface UploadedImage {
 
 export type ListingStep = 1 | 2 | 3 | 4 | 5;
 
-export const CATEGORIES = [
-  "Electronics",
-  "Tools",
-  "Vehicles",
-  "Sports & Recreation",
-  "Home & Garden",
-  "Clothing",
-  "Books",
-  "Other",
-] as const;
-
 export const CONDITIONS = ["New", "Like New", "Good", "Fair", "Poor"] as const;
-
-export const TAGS = [
-  "Professional",
-  "Heavy Duty",
-  "Compact",
-  "Portable",
-  "Eco-friendly",
-  "Vintage",
-  "Luxury",
-] as const;

@@ -2,7 +2,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { useEffect, useState } from "react";
-import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
+import {
+    ActivityIndicator,
+    KeyboardAvoidingView,
+    Platform,
+    Text,
+    View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { createListing } from "../api/listings";
@@ -12,6 +18,7 @@ import { LocationStep } from "../components/listing/steps/LocationStep";
 import { PhotosStep } from "../components/listing/steps/PhotosStep";
 import { PricingStep } from "../components/listing/steps/PricingStep";
 import { ReviewStep } from "../components/listing/steps/ReviewStep";
+import { useTaxonomy } from "../hooks/useTaxonomy";
 import { ListingFormData, ListingStep } from "../types/listing";
 
 const STORAGE_KEY = "listing_draft";
@@ -19,9 +26,9 @@ const STORAGE_KEY = "listing_draft";
 const initialFormData: ListingFormData = {
   title: "",
   description: "",
-  category: "",
+  categoryId: "",
   condition: "",
-  tags: [],
+  tagIds: [],
   pricing: {
     hourly: { enabled: false, rate: null },
     daily: { enabled: false, rate: null },
@@ -36,6 +43,7 @@ export default function ListItemScreen() {
   const [formData, setFormData] = useState<ListingFormData>(initialFormData);
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { data: taxonomy, isLoading: taxonomyLoading } = useTaxonomy();
 
   // Load draft on mount
   useEffect(() => {
@@ -108,9 +116,9 @@ export default function ListItemScreen() {
     const listingData = {
       title: formData.title,
       description: formData.description,
-      category: formData.category,
+      categoryId: formData.categoryId,
       condition: formData.condition,
-      tags: formData.tags,
+      tagIds: formData.tagIds,
       hourlyRate: formData.pricing.hourly.enabled
         ? (formData.pricing.hourly.rate ?? undefined)
         : undefined,
@@ -139,6 +147,8 @@ export default function ListItemScreen() {
         return (
           <BasicInfoStep
             data={formData}
+            categories={taxonomy?.categories ?? []}
+            tags={taxonomy?.tags ?? []}
             onUpdate={updateFormData}
             onNext={nextStep}
           />
@@ -174,6 +184,8 @@ export default function ListItemScreen() {
         return (
           <ReviewStep
             data={formData}
+            categories={taxonomy?.categories ?? []}
+            tags={taxonomy?.tags ?? []}
             onSubmit={handleSubmit}
             onPrev={prevStep}
             isSubmitting={isPending}
@@ -184,14 +196,24 @@ export default function ListItemScreen() {
     }
   };
 
+  if (taxonomyLoading && currentStep === 1) {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator size="large" />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1"
       >
-        <View className="flex-1">
-          <View className="px-6 py-4 border-b border-gray-200">
+        <View className="flex-1 ">
+          <View className="px-6 py-4 border-b border-gray-200 w-screen ">
             <Text className="text-xl font-semibold text-black/95 text-center">
               List Your Item
             </Text>

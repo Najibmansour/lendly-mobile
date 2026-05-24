@@ -7,12 +7,9 @@ import {
   Listing,
   ListingFilters,
   PaginatedResponse,
-  Sections,
   UpdateListingDto,
 } from "../types/api";
 import { apiClient } from "./client";
-
-type HomeApiResponse = HomeResponseDto | Sections;
 
 export const getHome = async (
   city: string,
@@ -22,17 +19,25 @@ export const getHome = async (
   params.append("city", city);
   if (limitPerSection)
     params.append("limitPerSection", limitPerSection.toString());
+  const response = await apiClient.get(`/home?${params.toString()}`);
 
-  const response = await apiClient.get<HomeApiResponse>(
-    `/home?${params.toString()}`,
-  );
+  // Normalize response shapes:
+  // - Some environments return HomeResponseDto directly: { sections: { ... } }
+  // - Others wrap it in { data: HomeResponseDto }
+  const body: unknown = response.data;
 
-  const homeData = response.data;
-  if (typeof homeData === "object" && homeData && "sections" in homeData) {
-    return homeData;
+  if (body && typeof body === "object") {
+    const asAny = body as any;
+    if (asAny.sections && typeof asAny.sections === "object") {
+      return asAny as HomeResponseDto;
+    }
+
+    if (asAny.data && typeof asAny.data === "object" && asAny.data.sections) {
+      return asAny.data as HomeResponseDto;
+    }
   }
 
-  return { sections: homeData };
+  throw new Error("Unexpected /home response shape: missing sections");
 };
 
 export const getListings = async (
