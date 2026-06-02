@@ -1,6 +1,7 @@
+import { Image as ExpoImage } from "expo-image";
 import { Link } from "expo-router";
 import { Heart, MapPin } from "lucide-react-native";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { Listing } from "../../types/api";
 import { Card, CardContent } from "../ui/card";
 
@@ -42,10 +43,10 @@ export function ListingCard({ listing }: ListingCardProps) {
         <Card className="flex-1 overflow-hidden m-2">
           <View className="h-48 w-full bg-neutral-100 relative rounded-t-lg">
             {listing.images?.[0] ? (
-              <Image
+              <ExpoImage
                 source={{ uri: listing.images[0] }}
                 className="w-full h-full rounded-t-lg"
-                resizeMode="cover"
+                contentFit="cover"
               />
             ) : (
               <View className="items-center justify-center flex-1 bg-neutral-100 rounded-t-lg">

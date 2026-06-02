@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { Image as ExpoImage } from "expo-image";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Calendar, MapPin, User } from "lucide-react-native";
-import { ActivityIndicator, Image, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { getListing } from "../../../api/listings";
 import { Button } from "../../../components/ui/button";
 import { useAuth } from "../../../hooks/useAuth";
@@ -55,9 +56,10 @@ export default function ListingDetailsScreen() {
         {/* Hero Image */}
         <View className="w-full h-72 bg-muted relative">
           {listing.images?.[0] ? (
-            <Image
+            <ExpoImage
               source={{ uri: listing.images[0] }}
               className="w-full h-full object-cover"
+              contentFit="cover"
             />
           ) : (
             <View className="flex-1 justify-center items-center">

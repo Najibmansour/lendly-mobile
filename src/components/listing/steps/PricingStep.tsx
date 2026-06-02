@@ -119,19 +119,26 @@ export function PricingStep({
     <View className="flex-1">
       <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
         <View className="py-6 space-y-6">
-          <Text className="text-lg font-semibold text-black/95">
-            Set your rental prices
-          </Text>
-          <Text className="text-sm text-notion-warm-gray-500">
-            Choose at least one pricing option. You can enable multiple rates.
-          </Text>
+          <View className="rounded-[28px] border border-purple-100 bg-[#fbf8ff] p-5 space-y-4">
+            <Text className="text-lg font-semibold text-black/95">
+              Set your rental prices
+            </Text>
+            <Text className="text-sm text-notion-warm-gray-500 leading-6">
+              Choose the right combination of hourly, daily, and weekly pricing
+              so guests can book with confidence.
+            </Text>
+          </View>
 
-          {/* Hourly Pricing */}
-          <View className="bg-white border border-gray-200 rounded-lg p-4">
-            <View className="flex-row items-center justify-between mb-3">
-              <Text className="text-base font-medium text-black/95">
-                Hourly Rate
-              </Text>
+          <View className="rounded-[28px] border border-purple-100 bg-[#fbf8ff] p-5">
+            <View className="flex-row items-center justify-between mb-4">
+              <View>
+                <Text className="text-base font-medium text-black/95">
+                  Hourly Rate
+                </Text>
+                <Text className="text-sm text-notion-warm-gray-500">
+                  Set a price per hour for flexible bookings.
+                </Text>
+              </View>
               <Switch
                 value={hourlyEnabled}
                 onValueChange={(value) => togglePricing("hourly", value)}
@@ -145,7 +152,8 @@ export function PricingStep({
                 name="hourlyRate"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <Input
-                    placeholder="$0.00"
+                    label="Hourly price"
+                    placeholder="0.00"
                     keyboardType="decimal-pad"
                     onBlur={onBlur}
                     onChangeText={(text) =>
@@ -159,12 +167,16 @@ export function PricingStep({
             )}
           </View>
 
-          {/* Daily Pricing */}
-          <View className="bg-white border border-gray-200 rounded-lg p-4">
-            <View className="flex-row items-center justify-between mb-3">
-              <Text className="text-base font-medium text-black/95">
-                Daily Rate
-              </Text>
+          <View className="rounded-[28px] border border-purple-100 bg-[#fbf8ff] p-5">
+            <View className="flex-row items-center justify-between mb-4">
+              <View>
+                <Text className="text-base font-medium text-black/95">
+                  Daily Rate
+                </Text>
+                <Text className="text-sm text-notion-warm-gray-500">
+                  Set a price per day for overnight or multi-day rentals.
+                </Text>
+              </View>
               <Switch
                 value={dailyEnabled}
                 onValueChange={(value) => togglePricing("daily", value)}
@@ -178,7 +190,8 @@ export function PricingStep({
                 name="dailyRate"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <Input
-                    placeholder="$0.00"
+                    label="Daily price"
+                    placeholder="0.00"
                     keyboardType="decimal-pad"
                     onBlur={onBlur}
                     onChangeText={(text) =>
@@ -192,12 +205,16 @@ export function PricingStep({
             )}
           </View>
 
-          {/* Weekly Pricing */}
-          <View className="bg-white border border-gray-200 rounded-lg p-4">
-            <View className="flex-row items-center justify-between mb-3">
-              <Text className="text-base font-medium text-black/95">
-                Weekly Rate
-              </Text>
+          <View className="rounded-[28px] border border-purple-100 bg-[#fbf8ff] p-5">
+            <View className="flex-row items-center justify-between mb-4">
+              <View>
+                <Text className="text-base font-medium text-black/95">
+                  Weekly Rate
+                </Text>
+                <Text className="text-sm text-notion-warm-gray-500">
+                  Set a price per week for long-term rentals.
+                </Text>
+              </View>
               <Switch
                 value={weeklyEnabled}
                 onValueChange={(value) => togglePricing("weekly", value)}
@@ -211,7 +228,8 @@ export function PricingStep({
                 name="weeklyRate"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <Input
-                    placeholder="$0.00"
+                    label="Weekly price"
+                    placeholder="0.00"
                     keyboardType="decimal-pad"
                     onBlur={onBlur}
                     onChangeText={(text) =>
@@ -224,7 +242,6 @@ export function PricingStep({
               />
             )}
           </View>
-
           {errors.hourlyEnabled && (
             <Text className="text-sm text-red-500">
               {errors.hourlyEnabled.message}

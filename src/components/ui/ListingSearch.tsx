@@ -69,7 +69,7 @@ export function ListingSearch({
         <View className="flex-row items-center justify-between px-2 pb-3">
           <TouchableOpacity
             onPress={() => setExpanded(!expanded)}
-            className="w-10 h-10 rounded-xl bg-neutral-100 items-center justify-center"
+            className="size-10 rounded-xl bg-neutral-100 items-center justify-center"
           >
             <SlidersHorizontal size={18} color="#111" />
           </TouchableOpacity>

@@ -46,13 +46,14 @@ export interface Listing {
   category: string;
   categoryId?: string;
   condition: string;
+  status?: "ACTIVE" | "INACTIVE" | string;
   tags: string[];
   tagIds?: string[];
   images: string[];
   imageUrl?: string;
-  hourlyRate?: number;
-  dailyRate?: number;
-  weeklyRate?: number;
+  hourlyRate?: number | string;
+  dailyRate?: number | string;
+  weeklyRate?: number | string;
   city: string;
   latitude: number;
   longitude: number;

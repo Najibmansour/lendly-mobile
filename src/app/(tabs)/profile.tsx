@@ -1,6 +1,7 @@
+import { Image as ExpoImage } from "expo-image";
 import { Link, useRouter } from "expo-router";
 import { FileText, List, LogOut, Settings, User } from "lucide-react-native";
-import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "../../components/ui/button";
 import { useAuth } from "../../hooks/useAuth";
@@ -19,7 +20,7 @@ export default function ProfileScreen() {
         <View className="items-center mb-8">
           <View className="h-24 w-24 rounded-full bg-notion-warm-white items-center justify-center mb-4 overflow-hidden border border-black/10">
             {user.avatarUrl ? (
-              <Image
+              <ExpoImage
                 source={{ uri: user.avatarUrl }}
                 className="h-full w-full"
               />

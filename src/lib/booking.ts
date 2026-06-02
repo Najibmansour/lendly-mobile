@@ -27,19 +27,50 @@ export const hasListingRates = (listing?: Listing | null): boolean => {
   );
 };
 
-export const toUtcDate = (dateString: string, endOfDay = false): Date => {
-  const iso = `${dateString}T${endOfDay ? "23:59:59.999Z" : "00:00:00.000Z"}`;
-  return new Date(iso);
+const isDateOnlyString = (value: string): boolean =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+export const toUtcDate = (
+  dateString: string,
+  endOfDay = false,
+  time?: string,
+): Date => {
+  if (isDateOnlyString(dateString)) {
+    if (time) {
+      return new Date(`${dateString}T${time}:00.000Z`);
+    }
+
+    const date = new Date(`${dateString}T00:00:00.000Z`);
+    if (endOfDay) {
+      date.setUTCDate(date.getUTCDate() + 1);
+    }
+    return date;
+  }
+
+  if (time) {
+    const datePart = dateString.slice(0, 10);
+    return new Date(`${datePart}T${time}:00.000Z`);
+  }
+
+  return parseISO(dateString);
 };
 
-export const toUtcIso = (dateString: string, endOfDay = false): string =>
-  toUtcDate(dateString, endOfDay).toISOString();
+export const toUtcIso = (
+  dateString: string,
+  endOfDay = false,
+  time?: string,
+): string => toUtcDate(dateString, endOfDay, time).toISOString();
 
-/** End instant for the rental window (aligns with calendar bookings: date-only YYYY-MM-DD uses end-of-day UTC). */
-export const getBookingPeriodEndInstant = (endDate: string | undefined | null): Date => {
+/**
+ * End instant for the rental window.
+ * For date-only end dates, this returns the start of the next day at 00:00 UTC.
+ */
+export const getBookingPeriodEndInstant = (
+  endDate: string | undefined | null,
+): Date => {
   if (!endDate) return new Date(NaN);
   const d = endDate.trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+  if (isDateOnlyString(d)) {
     return toUtcDate(d, true);
   }
   return parseISO(endDate);
@@ -52,7 +83,7 @@ export const isRentalPeriodEnded = (
 ): boolean => {
   if (!endDate) return false;
   return now.getTime() > getBookingPeriodEndInstant(endDate).getTime();
-}
+};
 
 export const completionProgress = (
   booking: Pick<Booking, "status" | "completion">,
@@ -85,11 +116,16 @@ export const calculateBookingPreview = (
   listing: Listing | null | undefined,
   startDate: string,
   endDate: string,
+  unitPreference: BookingPricingUnit = "AUTO",
 ): BookingPreview | null => {
   if (!listing) return null;
 
-  const start = toUtcDate(startDate);
-  const end = toUtcDate(endDate, true);
+  const start = isDateOnlyString(startDate)
+    ? toUtcDate(startDate)
+    : parseISO(startDate);
+  const end = isDateOnlyString(endDate)
+    ? toUtcDate(endDate, true)
+    : parseISO(endDate);
   if (start > end) return null;
 
   const msPerHour = 1000 * 60 * 60;
@@ -199,7 +235,14 @@ export const calculateBookingPreview = (
     });
   }
 
-  const best = candidates.reduce((lowest, candidate) =>
+  const filteredCandidates =
+    unitPreference === "AUTO"
+      ? candidates
+      : candidates.filter((candidate) => candidate.unit === unitPreference);
+
+  if (filteredCandidates.length === 0) return null;
+
+  const best = filteredCandidates.reduce((lowest, candidate) =>
     candidate.subtotal < lowest.subtotal ? candidate : lowest,
   );
 

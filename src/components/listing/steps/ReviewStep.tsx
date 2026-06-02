@@ -1,5 +1,6 @@
+import { Image as ExpoImage } from "expo-image";
 import { DollarSign, MapPin } from "lucide-react-native";
-import { Image, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { CategoryDetail, TagDetail } from "../../../types/api";
 import { ListingFormData } from "../../../types/listing";
 import { Badge } from "../../ui/badge";
@@ -22,12 +23,16 @@ export function ReviewStep({
   onPrev,
   isSubmitting,
 }: ReviewStepProps) {
-  const enabledPricing = Object.entries(data.pricing)
-    .filter(([_, pricing]) => pricing.enabled)
-    .map(([period, pricing]) => ({
+  const enabledPricing = Object.entries(data.pricing).reduce<
+    { period: string; rate: number | undefined }[]
+  >((acc, [period, pricing]) => {
+    if (!pricing.enabled) return acc;
+    acc.push({
       period: period.charAt(0).toUpperCase() + period.slice(1),
       rate: pricing.rate,
-    }));
+    });
+    return acc;
+  }, []);
 
   return (
     <View className="flex-1">
@@ -43,7 +48,7 @@ export function ReviewStep({
           </View>
 
           {/* Basic Info */}
-          <View className="bg-white border border-gray-200 rounded-lg p-4">
+          <View className="rounded-[28px] border border-purple-100 bg-[#fbf8ff] p-4">
             <Text className="text-sm font-medium text-black/95 mb-2">
               Basic Information
             </Text>
@@ -75,7 +80,7 @@ export function ReviewStep({
           </View>
 
           {/* Pricing */}
-          <View className="bg-white border border-gray-200 rounded-lg p-4">
+          <View className="rounded-[28px] border border-purple-100 bg-[#fbf8ff] p-4">
             <Text className="text-sm font-medium text-black/95 mb-3">
               Pricing
             </Text>
@@ -100,7 +105,7 @@ export function ReviewStep({
           </View>
 
           {/* Photos */}
-          <View className="bg-white border border-gray-200 rounded-lg p-4">
+          <View className="rounded-[28px] border border-purple-100 bg-[#fbf8ff] p-4">
             <Text className="text-sm font-medium text-black/95 mb-3">
               Photos ({data.images.length})
             </Text>
@@ -108,10 +113,10 @@ export function ReviewStep({
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                 <View className="flex-row space-x-2">
                   {data.images.map((image) => (
-                    <Image
+                    <ExpoImage
                       key={image.id}
                       source={{ uri: image.uri }}
-                      className="w-16 h-16 rounded-lg"
+                      className="size-16 rounded-lg"
                     />
                   ))}
                 </View>
@@ -124,7 +129,7 @@ export function ReviewStep({
           </View>
 
           {/* Location */}
-          <View className="bg-white border border-gray-200 rounded-lg p-4">
+          <View className="rounded-[28px] border border-purple-100 bg-[#fbf8ff] p-4">
             <Text className="text-sm font-medium text-black/95 mb-2">
               Pickup Location
             </Text>
@@ -146,7 +151,7 @@ export function ReviewStep({
         </View>
       </ScrollView>
 
-      <View className="px-6 py-4 border-t border-gray-200 bg-white">
+      <View className="px-6 py-4 border-t border-gray-100 bg-[#faf7ff]">
         <View className="flex-row space-x-3">
           <Button
             variant="outline"

@@ -3,16 +3,16 @@ import { useRouter } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { useEffect, useState } from "react";
 import {
-    ActivityIndicator,
-    KeyboardAvoidingView,
-    Platform,
-    Text,
-    View,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Text,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { createListing } from "../api/listings";
-import { Stepper } from "../components/listing/Stepper";
+import { Stepper } from "../components/listing";
 import { BasicInfoStep } from "../components/listing/steps/BasicInfoStep";
 import { LocationStep } from "../components/listing/steps/LocationStep";
 import { PhotosStep } from "../components/listing/steps/PhotosStep";
@@ -97,11 +97,13 @@ export default function ListItemScreen() {
         text1: "Success",
         text2: "Listing created successfully!",
       });
+      debugger;
       // Clear draft
       await SecureStore.deleteItemAsync(STORAGE_KEY);
       router.push("/(tabs)/home");
     },
     onError: (error: any) => {
+      debugger;
       Toast.show({
         type: "error",
         text1: "Error",
@@ -111,6 +113,7 @@ export default function ListItemScreen() {
   });
 
   const handleSubmit = () => {
+    debugger;
     if (!formData.location) return;
 
     const listingData = {
@@ -138,6 +141,7 @@ export default function ListItemScreen() {
           .filter(Boolean)
           .join(", "),
     };
+    debugger;
     submitListing(listingData);
   };
 
@@ -207,20 +211,24 @@ export default function ListItemScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
+    <SafeAreaView className="flex-1 bg-[#f6f2ff]" edges={["top"]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1"
       >
-        <View className="flex-1 ">
-          <View className="px-6 py-4 border-b border-gray-200 w-screen ">
-            <Text className="text-xl font-semibold text-black/95 text-center">
-              List Your Item
+        <View className="flex-1">
+          <View className="overflow-hidden rounded-t-[32px] border border-purple-100 bg-white/95 px-5 py-6 shadow-sm">
+            <Text className="text-3xl font-bold tracking-tight text-black/95">
+              List your item
             </Text>
-            <Stepper currentStep={currentStep} totalSteps={5} />
-          </View>
 
-          <View className="flex-1">{renderStep()}</View>
+            <View className="mt-5 flex-row items-center gap-4 ">
+              <Stepper currentStep={currentStep} totalSteps={5} />
+            </View>
+          </View>
+          <View className="flex-1 bg-white border border-gray-100 pt-3">
+            {renderStep()}
+          </View>
         </View>
       </KeyboardAvoidingView>
       <Toast />

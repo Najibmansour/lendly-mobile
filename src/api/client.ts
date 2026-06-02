@@ -44,6 +44,7 @@ apiClient.interceptors.request.use(
   async (config) => {
     // Ideally we rely on the state-set token, but for safety we can read from store if missing
     // or just rely on the `setAuthToken` helper being called by AuthContext.
+    debugger;
     return config;
   },
   (error) => Promise.reject(error),
@@ -52,8 +53,6 @@ apiClient.interceptors.request.use(
 export const getApiErrorMessage = (error: any): string => {
   const status = error?.response?.status;
   const message = error?.response?.data?.message || error?.message;
-  debugger;
-  console.log(error);
   if (status === 400) {
     if (
       typeof message === "string" &&

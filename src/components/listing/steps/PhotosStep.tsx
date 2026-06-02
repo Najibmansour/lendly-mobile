@@ -1,16 +1,10 @@
+import { Image as ExpoImage } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { Camera, ImageIcon, Upload, X } from "lucide-react-native";
 import { useState } from "react";
-import {
-  Alert,
-  Image,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import DraggableFlatList, {
-  RenderItemParams,
+    RenderItemParams,
 } from "react-native-draggable-flatlist";
 import Toast from "react-native-toast-message";
 import { getUploadUrl } from "../../../api/listings";
@@ -256,9 +250,9 @@ export function PhotosStep({
         disabled={isActive}
         className="relative"
       >
-        <Image
+        <ExpoImage
           source={{ uri: item.uri }}
-          className="w-20 h-20 rounded-lg"
+          className="size-20 rounded-lg"
           style={{ opacity: item.uploading ? 0.5 : 1 }}
         />
         {item.uploading && (

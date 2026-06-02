@@ -6,11 +6,17 @@ import { ActivityIndicator, Alert, ScrollView, Text, View } from "react-native";
 import { Calendar, DateData } from "react-native-calendars";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { createBooking } from "../../api/bookings";
-import { getAvailability, getAvailabilityCalendar, getListing } from "../../api/listings";
+import {
+  getAvailability,
+  getAvailabilityCalendar,
+  getListing,
+} from "../../api/listings";
 import { createQuote } from "../../api/quotes";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardTitle } from "../../components/ui/card";
+import { Input } from "../../components/ui/input";
 import {
+  BookingPricingUnit,
   calculateBookingPreview,
   hasListingRates,
   toUtcDate,
@@ -23,6 +29,10 @@ export default function BookListingScreen() {
 
   const [startDate, setStartDate] = useState<string | null>(null);
   const [endDate, setEndDate] = useState<string | null>(null);
+  const [unitPreference, setUnitPreference] =
+    useState<BookingPricingUnit>("AUTO");
+  const [startTime, setStartTime] = useState("09:00");
+  const [endTime, setEndTime] = useState("17:00");
   const [validationError, setValidationError] = useState<string | null>(null);
   const [bookingError, setBookingError] = useState<string | null>(null);
 
@@ -38,21 +48,100 @@ export default function BookListingScreen() {
     enabled: !!id,
   });
 
+  const availableBookingUnits = useMemo<BookingPricingUnit[]>(() => {
+    if (!listing) return [];
+    const units: BookingPricingUnit[] = [];
+    if (listing.hourlyRate != null) units.push("HOUR");
+    if (listing.dailyRate != null || listing.pricePerDay != null)
+      units.push("DAY");
+    if (listing.weeklyRate != null) units.push("WEEK");
+    return units;
+  }, [listing]);
+
+  const hasMultipleBookingUnits = availableBookingUnits.length > 1;
+  const bookingUnitOptions = useMemo<BookingPricingUnit[]>(() => {
+    if (availableBookingUnits.length <= 1) return [];
+    return ["AUTO", ...availableBookingUnits];
+  }, [availableBookingUnits]);
+
+  const effectiveUnitPreference = hasMultipleBookingUnits
+    ? unitPreference
+    : (availableBookingUnits[0] ?? "AUTO");
+
+  useEffect(() => {
+    if (!listing) return;
+
+    if (availableBookingUnits.length === 1) {
+      setUnitPreference(availableBookingUnits[0]);
+      return;
+    }
+
+    if (effectiveUnitPreference === "HOUR" && listing.hourlyRate == null) {
+      setUnitPreference("AUTO");
+    }
+    if (
+      effectiveUnitPreference === "DAY" &&
+      listing.dailyRate == null &&
+      listing.pricePerDay == null
+    ) {
+      setUnitPreference("AUTO");
+    }
+    if (effectiveUnitPreference === "WEEK" && listing.weeklyRate == null) {
+      setUnitPreference("AUTO");
+    }
+  }, [availableBookingUnits, effectiveUnitPreference, listing]);
+
+  const isValidTime = (value: string) =>
+    /^([01]\d|2[0-3]):([0-5]\d)$/.test(value);
+
+  const bookingStartAtIso = useMemo(() => {
+    if (!startDate) return null;
+    return effectiveUnitPreference === "HOUR"
+      ? toUtcIso(startDate, false, startTime)
+      : toUtcIso(startDate);
+  }, [effectiveUnitPreference, startDate, startTime]);
+
+  const bookingEndAtIso = useMemo(() => {
+    if (!endDate) return null;
+    return effectiveUnitPreference === "HOUR"
+      ? toUtcIso(endDate, false, endTime)
+      : toUtcIso(endDate, true);
+  }, [effectiveUnitPreference, endDate, endTime]);
+
   const {
     data: availabilityCalendar,
     isLoading: isLoadingCalendarAvailability,
     isError: isCalendarAvailabilityError,
   } = useQuery({
-    queryKey: ["availability-calendar", id, startDate, endDate],
+    queryKey: ["availability-calendar", id, bookingStartAtIso, bookingEndAtIso],
     queryFn: () =>
-      getAvailabilityCalendar(id!, toUtcIso(startDate!), toUtcIso(endDate!, true)),
-    enabled: !!id && !!startDate && !!endDate,
+      getAvailabilityCalendar(id!, bookingStartAtIso!, bookingEndAtIso!),
+    enabled: !!id && !!bookingStartAtIso && !!bookingEndAtIso,
   });
 
   const bookingPreview = useMemo(() => {
-    if (!listing || !startDate || !endDate) return null;
-    return calculateBookingPreview(listing, startDate, endDate);
-  }, [listing, startDate, endDate]);
+    if (
+      !listing ||
+      !startDate ||
+      !endDate ||
+      !bookingStartAtIso ||
+      !bookingEndAtIso
+    )
+      return null;
+    return calculateBookingPreview(
+      listing,
+      bookingStartAtIso,
+      bookingEndAtIso,
+      effectiveUnitPreference,
+    );
+  }, [
+    listing,
+    startDate,
+    endDate,
+    bookingStartAtIso,
+    bookingEndAtIso,
+    effectiveUnitPreference,
+  ]);
 
   const hasPricing = hasListingRates(listing);
 
@@ -133,17 +222,17 @@ export default function BookListingScreen() {
   };
 
   const blockedOverlap = useMemo(() => {
-    if (!availability || !startDate || !endDate) return false;
+    if (!availability || !bookingStartAtIso || !bookingEndAtIso) return false;
 
-    const selectionStart = toUtcDate(startDate);
-    const selectionEnd = toUtcDate(endDate, true);
+    const selectionStart = parseISO(bookingStartAtIso);
+    const selectionEnd = parseISO(bookingEndAtIso);
 
     return availability.some((block) => {
       const blockStart = parseISO(block.startDate);
       const blockEnd = parseISO(block.endDate);
-      return blockStart <= selectionEnd && blockEnd >= selectionStart;
+      return blockStart < selectionEnd && blockEnd > selectionStart;
     });
-  }, [availability, startDate, endDate]);
+  }, [availability, bookingStartAtIso, bookingEndAtIso]);
 
   const hasCalendarUnavailableDays = useMemo(() => {
     if (!startDate || !endDate || !availabilityCalendar?.days?.length) {
@@ -153,15 +242,23 @@ export default function BookListingScreen() {
   }, [availabilityCalendar, startDate, endDate]);
 
   useEffect(() => {
-    if (startDate && endDate && id) {
+    if (startDate && endDate && id && bookingStartAtIso && bookingEndAtIso) {
       getQuote({
         listingId: id,
-        startAt: toUtcIso(startDate),
-        endAt: toUtcIso(endDate, true),
-        unitPreference: "AUTO",
+        startAt: bookingStartAtIso,
+        endAt: bookingEndAtIso,
+        unitPreference: effectiveUnitPreference,
       });
     }
-  }, [startDate, endDate, id, getQuote]);
+  }, [
+    startDate,
+    endDate,
+    id,
+    bookingStartAtIso,
+    bookingEndAtIso,
+    effectiveUnitPreference,
+    getQuote,
+  ]);
 
   const markedDates = useMemo(() => {
     let marks: any = {};
@@ -228,7 +325,19 @@ export default function BookListingScreen() {
       return;
     }
 
-    const startUtc = toUtcDate(startDate);
+    if (effectiveUnitPreference === "HOUR") {
+      if (!isValidTime(startTime) || !isValidTime(endTime)) {
+        setValidationError(
+          "Please enter valid start and end times in HH:mm format.",
+        );
+        return;
+      }
+    }
+
+    const startUtc =
+      effectiveUnitPreference === "HOUR"
+        ? toUtcDate(startDate, false, startTime)
+        : toUtcDate(startDate);
     const todayUtc = new Date();
     todayUtc.setUTCHours(0, 0, 0, 0);
 
@@ -265,11 +374,28 @@ export default function BookListingScreen() {
       return;
     }
 
+    if (!bookingStartAtIso || !bookingEndAtIso) {
+      setValidationError(
+        "Unable to build booking interval. Please review your selection.",
+      );
+      return;
+    }
+
+    const bookingStart = parseISO(bookingStartAtIso);
+    const bookingEnd = parseISO(bookingEndAtIso);
+
+    if (bookingStart >= bookingEnd) {
+      setValidationError(
+        "Start date and time must be before the end date and time.",
+      );
+      return;
+    }
+
     book({
       listingId: id,
-      startAt: toUtcIso(startDate),
-      endAt: toUtcIso(endDate, true),
-      unitPreference: bookingPreview?.unit,
+      startAt: bookingStartAtIso,
+      endAt: bookingEndAtIso,
+      unitPreference: effectiveUnitPreference,
     });
   };
 
@@ -307,6 +433,83 @@ export default function BookListingScreen() {
           />
         </View>
 
+        {bookingUnitOptions.length > 0 ? (
+          <View className="mb-6 rounded-xl border border-black/10 bg-white p-4">
+            <Text className="text-base font-semibold text-black/95">
+              Choose booking unit
+            </Text>
+            <Text className="mt-1 text-sm text-notion-warm-gray-500">
+              Pick the pricing unit that best matches your desired rental.
+            </Text>
+            <View className="mt-4 flex-row flex-wrap gap-2">
+              {bookingUnitOptions.map((option) => (
+                <Button
+                  key={option}
+                  variant={unitPreference === option ? "secondary" : "outline"}
+                  size="sm"
+                  onPress={() => setUnitPreference(option)}
+                  className="rounded-full px-3"
+                >
+                  {option === "AUTO"
+                    ? "Best price"
+                    : option === "HOUR"
+                      ? "Hourly"
+                      : option === "DAY"
+                        ? "Daily"
+                        : "Weekly"}
+                </Button>
+              ))}
+            </View>
+          </View>
+        ) : listing && availableBookingUnits.length === 1 ? (
+          <View className="mb-6 rounded-xl border border-black/10 bg-white p-4">
+            <Text className="text-base font-semibold text-black/95">
+              Booking unit
+            </Text>
+            <Text className="mt-1 text-sm text-notion-warm-gray-500">
+              This item is only available as{" "}
+              {availableBookingUnits[0] === "HOUR"
+                ? "hourly"
+                : availableBookingUnits[0] === "DAY"
+                  ? "daily"
+                  : "weekly"}{" "}
+              booking.
+            </Text>
+          </View>
+        ) : null}
+
+        {effectiveUnitPreference === "HOUR" ? (
+          <View className="mb-6 rounded-xl border border-black/10 bg-white p-4">
+            <Text className="text-base font-semibold text-black/95">
+              Select times
+            </Text>
+            <Text className="mt-1 text-sm text-notion-warm-gray-500">
+              Enter a start and end time for your hourly booking in HH:mm
+              format.
+            </Text>
+            <View className="mt-4 flex-row gap-3">
+              <View className="flex-1">
+                <Input
+                  label="Start time"
+                  placeholder="09:00"
+                  value={startTime}
+                  onChangeText={setStartTime}
+                  keyboardType="numbers-and-punctuation"
+                />
+              </View>
+              <View className="flex-1">
+                <Input
+                  label="End time"
+                  placeholder="17:00"
+                  value={endTime}
+                  onChangeText={setEndTime}
+                  keyboardType="numbers-and-punctuation"
+                />
+              </View>
+            </View>
+          </View>
+        ) : null}
+
         {!hasPricing && listing ? (
           <View className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4">
             <Text className="font-semibold text-red-800">
@@ -335,7 +538,8 @@ export default function BookListingScreen() {
         {hasCalendarUnavailableDays ? (
           <View className="mb-4 rounded-xl border border-yellow-200 bg-yellow-50 p-4">
             <Text className="font-semibold text-yellow-900">
-              Some dates in this range are unavailable. Please pick another date range.
+              Some dates in this range are unavailable. Please pick another date
+              range.
             </Text>
           </View>
         ) : null}
@@ -343,7 +547,8 @@ export default function BookListingScreen() {
         {isCalendarAvailabilityError && startDate && endDate ? (
           <View className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4">
             <Text className="font-semibold text-red-800">
-              We could not verify live availability for these dates. Please try again.
+              We could not verify live availability for these dates. Please try
+              again.
             </Text>
           </View>
         ) : null}

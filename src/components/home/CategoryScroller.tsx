@@ -57,7 +57,7 @@ export function CategoryScroller({
               className="items-center active:opacity-70"
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <View className="w-14 h-14 bg-neutral-100 rounded-xl items-center justify-center mb-2">
+              <View className="size-14 bg-neutral-100 rounded-xl items-center justify-center mb-2">
                 <Text className="text-2xl">{icon}</Text>
               </View>
               <Text className="text-xs font-medium text-black/95 text-center">

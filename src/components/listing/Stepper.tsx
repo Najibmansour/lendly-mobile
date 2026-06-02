@@ -1,4 +1,3 @@
-import React from "react";
 import { Text, View } from "react-native";
 import { ListingStep } from "../../types/listing";
 
@@ -7,48 +6,49 @@ interface StepperProps {
   totalSteps: number;
 }
 
-const stepLabels = ["Basic Info", "Pricing", "Photos", "Location", "Review"];
-
 export function Stepper({ currentStep, totalSteps }: StepperProps) {
   return (
-    <View className="flex-row items-center justify-center mt-4  ">
-      {Array.from({ length: totalSteps }, (_, i) => {
-        const stepNumber = (i + 1) as ListingStep;
-        const isCompleted = stepNumber < currentStep;
-        const isCurrent = stepNumber === currentStep;
+    <View className="w-full flex-row items-center justify-center">
+      <View className="w-full max-w-[260px] flex-row items-center justify-center">
+        {Array.from({ length: totalSteps }, (_, index) => {
+          const stepNumber = (index + 1) as ListingStep;
+          const isActive = stepNumber <= currentStep;
+          const isCurrent = stepNumber === currentStep;
+          const isLast = stepNumber === totalSteps;
 
-        return (
-          <React.Fragment key={stepNumber}>
-            <View className="flex-row items-center ">
+          return (
+            <View key={stepNumber} className="flex-row items-center">
               <View
-                className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                  isCompleted
-                    ? "bg-notion-purple"
-                    : isCurrent
-                      ? "bg-notion-purple border-2 border-notion-purple-active"
-                      : "bg-gray-200"
-                }`}
+                className={[
+                  "h-8 w-8 items-center justify-center rounded-full",
+                  isActive ? "bg-notion-purple" : "bg-gray-200",
+                  isCurrent ? "border-2 border-notion-purple/30" : "",
+                ].join(" ")}
               >
                 <Text
-                  className={`text-sm font-medium ${
-                    isCompleted || isCurrent ? "text-white" : "text-gray-500"
-                  }`}
+                  className={[
+                    "text-sm font-bold",
+                    isActive ? "text-white" : "text-gray-500",
+                  ].join(" ")}
                 >
                   {stepNumber}
                 </Text>
               </View>
-              {stepNumber < totalSteps && (
+
+              {!isLast && (
                 <View
-                  className={`flex-1 h-0.5 mx-2 ${
-                    isCompleted ? "bg-notion-purple" : "bg-gray-200"
-                  }`}
-                  style={{ minWidth: 20 }}
+                  className={[
+                    "mx-2 h-0.5 w-6 rounded-full",
+                    stepNumber < currentStep
+                      ? "bg-notion-purple"
+                      : "bg-gray-200",
+                  ].join(" ")}
                 />
               )}
             </View>
-          </React.Fragment>
-        );
-      })}
+          );
+        })}
+      </View>
     </View>
   );
 }
