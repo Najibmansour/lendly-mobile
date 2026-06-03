@@ -1,12 +1,12 @@
 import * as Location from "expo-location";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Alert,
-  Platform,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
+    Alert,
+    Platform,
+    Pressable,
+    ScrollView,
+    Text,
+    View,
 } from "react-native";
 import Toast from "react-native-toast-message";
 import locations from "../../../data/locations.json";
@@ -236,7 +236,7 @@ export function LocationStep({
   return (
     <View className="flex-1">
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        <View className="px-6 py-6 space-y-6">
+        <View className="p-6 space-y-6">
           <View>
             <Text className="text-lg font-semibold text-black/95">
               Choose pickup city
@@ -248,9 +248,9 @@ export function LocationStep({
 
           <View className="space-y-3">
             <Text className="text-sm font-medium text-black/95">City</Text>
-            <TouchableOpacity
+            <Pressable
               onPress={() => setDropdownOpen((prev) => !prev)}
-              className="rounded-2xl border border-gray-200 bg-white px-4 py-4"
+              className="rounded-2xl border border-gray-200 bg-white p-4"
             >
               <View className="flex-row items-center justify-between">
                 <View>
@@ -267,15 +267,15 @@ export function LocationStep({
                   {dropdownOpen ? "▲" : "▼"}
                 </Text>
               </View>
-            </TouchableOpacity>
+            </Pressable>
 
             {dropdownOpen && (
               <View className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
                 {LOCATIONS.map((location) => (
-                  <TouchableOpacity
+                  <Pressable
                     key={`${location.country}-${location.city}`}
                     onPress={() => handleCitySelect(location)}
-                    className="border-b border-gray-100 px-4 py-4 last:border-b-0"
+                    className="border-b border-gray-100 p-4 last:border-b-0"
                   >
                     <Text className="text-base font-medium text-black/95">
                       {location.city}
@@ -283,7 +283,7 @@ export function LocationStep({
                     <Text className="text-sm text-notion-warm-gray-500 mt-1">
                       {location.country}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 ))}
               </View>
             )}
@@ -304,7 +304,7 @@ export function LocationStep({
                 {selectedCity.areas.map((area) => {
                   const isActive = selectedArea === area;
                   return (
-                    <TouchableOpacity
+                    <Pressable
                       key={area}
                       onPress={() => handleAreaSelect(area)}
                       className={`rounded-full border px-3 py-2 ${
@@ -320,7 +320,7 @@ export function LocationStep({
                       >
                         {area}
                       </Text>
-                    </TouchableOpacity>
+                    </Pressable>
                   );
                 })}
               </View>

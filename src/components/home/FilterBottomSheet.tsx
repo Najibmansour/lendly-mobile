@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { X } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import { Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { useTaxonomy } from "../../hooks/useTaxonomy";
 
 interface FilterBottomSheetProps {
@@ -112,19 +112,20 @@ export function FilterBottomSheet({
       <View className="flex-1 bg-black/50 justify-end">
         <View className="bg-white rounded-t-3xl h-2/3">
           {/* Header */}
-          <View className="flex-row items-center justify-between px-4 py-4 border-b border-neutral-100">
+          <View className="flex-row items-center justify-between p-4 border-b border-neutral-100">
             <Text className="text-lg font-semibold text-black">Filters</Text>
-            <TouchableOpacity
+            <Pressable
               onPress={onClose}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
             >
               <X size={24} color="#000" />
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
           {/* Content */}
           <ScrollView
-            className="flex-1 px-4 py-4 "
+            className="flex-1 p-4 "
             showsVerticalScrollIndicator={false}
           >
             {/* Category Filter */}
@@ -134,7 +135,7 @@ export function FilterBottomSheet({
               </Text>
               <View className="gap-2">
                 {categoryOptions.map((cat) => (
-                  <TouchableOpacity
+                  <Pressable
                     key={cat.value}
                     onPress={() => handleCategorySelect(cat.value)}
                     className={`px-4 py-3 rounded-lg border ${
@@ -152,7 +153,7 @@ export function FilterBottomSheet({
                     >
                       {cat.label}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 ))}
               </View>
             </View>
@@ -164,7 +165,7 @@ export function FilterBottomSheet({
               </Text>
               <View className="gap-2">
                 {CITIES.map((c) => (
-                  <TouchableOpacity
+                  <Pressable
                     key={c.value}
                     onPress={() => handleCitySelect(c.value)}
                     className={`px-4 py-3 rounded-lg border ${
@@ -182,7 +183,7 @@ export function FilterBottomSheet({
                     >
                       {c.label}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 ))}
               </View>
             </View>
@@ -194,7 +195,7 @@ export function FilterBottomSheet({
               </Text>
               <View className="gap-2">
                 {SORTS.map((s) => (
-                  <TouchableOpacity
+                  <Pressable
                     key={s.value}
                     onPress={() => handleSortSelect(s.value)}
                     className={`px-4 py-3 rounded-lg border ${
@@ -212,30 +213,32 @@ export function FilterBottomSheet({
                     >
                       {s.label}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 ))}
               </View>
             </View>
           </ScrollView>
 
           {/* Action Buttons */}
-          <View className="px-4 py-4 border-t border-neutral-100 gap-3">
-            <TouchableOpacity
+          <View className="p-4 border-t border-neutral-100 gap-3">
+            <Pressable
               onPress={handleResetFilters}
               className="py-3 rounded-full border border-neutral-300 bg-white"
+              style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
             >
               <Text className="text-center font-semibold text-neutral-900">
                 Reset Filters
               </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
+            </Pressable>
+            <Pressable
               onPress={handleApplyFilters}
               className="py-3 rounded-full bg-primary"
+              style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
             >
               <Text className="text-center font-semibold text-white">
                 Apply Filters
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </View>
       </View>

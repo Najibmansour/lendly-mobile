@@ -16,7 +16,7 @@ import { Input } from "../../components/ui/input";
 import { useAuth } from "../../hooks/useAuth";
 
 const loginSchema = z.object({
-  email: z.string().email(),
+  email: z.email(),
   password: z.string().min(6),
 });
 
@@ -45,7 +45,9 @@ export default function LoginScreen() {
       router.replace("/(tabs)/home");
     } catch (error: any) {
       const msg = error.response?.data?.message;
-      const errorMessage = Array.isArray(msg) ? msg.join('\n') : (msg || "Something went wrong");
+      const errorMessage = Array.isArray(msg)
+        ? msg.join("\n")
+        : msg || "Something went wrong";
 
       Alert.alert("Login Failed", errorMessage);
     }

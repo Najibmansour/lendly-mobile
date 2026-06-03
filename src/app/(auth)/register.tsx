@@ -20,7 +20,7 @@ import { useAuth } from "../../hooks/useAuth";
 const registerSchema = z.object({
   firstName: z.string().min(2, "First name is required"),
   lastName: z.string().min(2, "Last name is required"),
-  email: z.string().email("Invalid email address"),
+  email: z.email("Invalid email address"),
   phone: z
     .string()
     .regex(

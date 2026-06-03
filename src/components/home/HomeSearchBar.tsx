@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { MapPin, Search, SlidersHorizontal, X } from "lucide-react-native";
 import { useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 
 interface HomeSearchBarProps {
   onFilterPress?: () => void;
@@ -53,27 +53,28 @@ export function HomeSearchBar({ onFilterPress }: HomeSearchBarProps) {
         />
 
         {searchQuery ? (
-          <TouchableOpacity
+          <Pressable
             onPress={handleClearSearch}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            className="active:opacity-70"
+            style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
           >
             <X size={18} color="#666" />
-          </TouchableOpacity>
+          </Pressable>
         ) : (
-          <TouchableOpacity
+          <Pressable
             onPress={onFilterPress}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            className="active:opacity-70"
+            style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
           >
             <SlidersHorizontal size={18} color="#666" />
-          </TouchableOpacity>
+          </Pressable>
         )}
       </View>
-      <TouchableOpacity
+      <Pressable
         onPress={handlePress}
         className="flex-row items-center gap-2"
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
       >
         <MapPin size={18} color="#7c3aed" />
         <View>
@@ -82,7 +83,7 @@ export function HomeSearchBar({ onFilterPress }: HomeSearchBarProps) {
             <Text className="text-xs font-semibold text-primary">{city}</Text>
           </Text>
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 }

@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { Text, TouchableOpacity, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 interface EmptySectionFallbackProps {
   city?: string;
@@ -19,28 +19,30 @@ export function EmptySectionFallback({
         Be the first to list an item and start earning!
       </Text>
       <View className="w-full gap-3">
-        <TouchableOpacity
+        <Pressable
           onPress={() => router.push("/(tabs)/create")}
           className="bg-primary px-6 py-3 rounded-lg items-center"
-          activeOpacity={0.8}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
         >
           <Text className="text-white font-semibold text-base">
             Post an Item
           </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
+        </Pressable>
+        <Pressable
           onPress={() => {
             const params = new URLSearchParams();
             params.append("city", city);
             router.push(`/browse?${params.toString()}`);
           }}
           className="border border-primary px-6 py-3 rounded-lg items-center"
-          activeOpacity={0.8}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
         >
           <Text className="text-primary font-semibold text-base">
             Browse All Cities
           </Text>
-        </TouchableOpacity>
+        </Pressable>
       </View>
     </View>
   );

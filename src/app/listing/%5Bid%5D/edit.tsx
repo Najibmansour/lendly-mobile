@@ -18,7 +18,7 @@ const editListingSchema = z.object({
   city: z.string().min(2),
   imageUrl: z.preprocess(
     (value) => (value === "" ? undefined : value),
-    z.string().url("Must be a valid URL").optional(),
+    z.url("Must be a valid URL").optional(),
   ),
   hourlyRate: z.preprocess(
     (value) => (value === "" ? undefined : Number(value)),

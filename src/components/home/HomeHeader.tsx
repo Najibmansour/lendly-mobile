@@ -1,7 +1,7 @@
 import { Image as ExpoImage } from "expo-image";
 import { Link, useRouter } from "expo-router";
 import { User } from "lucide-react-native";
-import { TouchableOpacity, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 interface HomeHeaderProps {
   city?: string;
@@ -16,7 +16,7 @@ export function HomeHeader({ city = "Paris" }: HomeHeaderProps) {
   };
 
   return (
-    <View className="bg-white border-b border-neutral-100 px-4 py-4">
+    <View className="bg-white border-b border-neutral-100 p-4">
       <View className="flex-row items-center justify-between mb-3">
         <ExpoImage
           source={require("@/assets/images/lendly/horizontal_logo.png")}
@@ -33,12 +33,13 @@ export function HomeHeader({ city = "Paris" }: HomeHeaderProps) {
             </TouchableOpacity>
           </Link> */}
           <Link href="/(tabs)/profile" asChild>
-            <TouchableOpacity
-              className="size-10 rounded-lg bg-neutral-100 items-center justify-center active:opacity-70"
+            <Pressable
+              className="size-10 rounded-lg bg-neutral-100 items-center justify-center"
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
             >
               <User size={20} color="#7c3aed" />
-            </TouchableOpacity>
+            </Pressable>
           </Link>
         </View>
       </View>
