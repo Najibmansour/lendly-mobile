@@ -1,5 +1,6 @@
 import { AuthResponse, LoginDto, RegisterDto, User } from '../types/api';
 import { apiClient } from './client';
+import * as SecureStore from 'expo-secure-store';
 
 export const login = async (data: LoginDto): Promise<AuthResponse> => {
   const response = await apiClient.post<AuthResponse>('/auth/login', data);
@@ -12,7 +13,9 @@ export const register = async (data: RegisterDto): Promise<AuthResponse> => {
 };
 
 export const logout = async (): Promise<void> => {
-  await apiClient.post('/auth/logout');
+  // Logout requires the refresh token in the body per backend API.
+  const refreshToken = await SecureStore.getItemAsync('refreshToken');
+  await apiClient.post('/auth/logout', { refreshToken });
 };
 
 export const getMe = async (): Promise<User> => {

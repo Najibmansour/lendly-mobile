@@ -1,12 +1,13 @@
 import axios from "axios";
 import * as SecureStore from "expo-secure-store";
-import { Platform } from "react-native";
 
-const localHost =
-  Platform.OS === "android"
-    ? "http://192.168.1.2:3000"
-    : // ? "https://lendlyapi.duckdns.org"
-      "http://localhost:3000";
+// const localHost =
+//   Platform.OS === "android"
+//     ? // ? "http://192.168.1.7:3000"
+//       "https://lendlyapi.duckdns.org"
+//     : "http://localhost:3000";
+
+const localHost = "https://lendlyapi.duckdns.org";
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || `${localHost}/v1`;
 

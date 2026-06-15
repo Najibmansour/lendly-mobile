@@ -110,11 +110,26 @@ export const addAvailabilityBlock = async (
   id: string,
   data: AvailabilityBlockDto,
 ): Promise<AvailabilityBlock> => {
+  // Backend expects `startAt` / `endAt` in the request body (OpenAPI).
+  const payload: any = {
+    startAt: (data as any).startDate ?? (data as any).startAt,
+    endAt: (data as any).endDate ?? (data as any).endAt,
+  };
+
   const response = await apiClient.post<AvailabilityBlock>(
     `/listings/${id}/availability/blocks`,
-    data,
+    payload,
   );
-  return response.data;
+
+  // Normalize response shape: backend may return `startAt`/`endAt` or `startDate`/`endDate`.
+  const body: any = response.data;
+  const normalized: AvailabilityBlock = {
+    ...body,
+    startDate: body.startDate ?? body.startAt,
+    endDate: body.endDate ?? body.endAt,
+  };
+
+  return normalized;
 };
 
 export const removeAvailabilityBlock = async (
