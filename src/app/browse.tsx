@@ -2,11 +2,11 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import {
-    ActivityIndicator,
-    FlatList,
-    RefreshControl,
-    Text,
-    View,
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  Text,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { getListings } from "../api/listings";
@@ -15,16 +15,15 @@ import { HomeSkeleton } from "../components/ui/home-skeleton";
 import { SectionHeader } from "../components/ui/section-header";
 import { useDebounce } from "../hooks/useDebounce";
 import { useTaxonomy } from "../hooks/useTaxonomy";
+import { COLORS } from "../theme/tokens";
 
 export default function BrowseScreen() {
   const params = useLocalSearchParams();
   const [refreshing, setRefreshing] = useState(false);
 
-  // Extract filter params
   const city = (params.city as string) || "Paris";
   const category = (params.category as string) || "";
   const search = (params.search as string) || "";
-  const availability = (params.availability as string) || "";
   const sort = (params.sort as string) || "newest";
 
   const debouncedSearch = useDebounce(search, 500);
@@ -43,9 +42,7 @@ export default function BrowseScreen() {
 
   const categoryLabel = useMemo(() => {
     if (!category || !taxonomy?.categories) return "";
-    return (
-      taxonomy.categories.find((item) => item.slug === category)?.name || ""
-    );
+    return taxonomy.categories.find((item) => item.slug === category)?.name || "";
   }, [category, taxonomy]);
 
   const {
@@ -110,16 +107,16 @@ export default function BrowseScreen() {
 
   const listings = data?.pages?.flatMap((page) => page?.items || []) || [];
 
-  // Generate filter description
-  let filterDescription = city;
+  const filterParts = [city];
   if (category) {
-    filterDescription += ` • ${
-      categoryLabel || category.charAt(0).toUpperCase() + category.slice(1)
-    }`;
+    filterParts.push(
+      categoryLabel || category.charAt(0).toUpperCase() + category.slice(1),
+    );
   }
   if (search) {
-    filterDescription += ` • "${search}"`;
+    filterParts.push(`"${search}"`);
   }
+  const filterDescription = filterParts.join(" - ");
 
   if (isLoading) {
     return (
@@ -139,7 +136,7 @@ export default function BrowseScreen() {
           <Text className="text-lg font-semibold text-red-600 mb-2">
             Error loading listings
           </Text>
-          <Text className="text-center text-neutral-600">
+          <Text className="text-center text-notion-warm-gray-500">
             {error instanceof Error ? error.message : "Unknown error"}
           </Text>
         </View>
@@ -153,26 +150,32 @@ export default function BrowseScreen() {
         ListHeaderComponent={
           <View className="px-4 py-4">
             <SectionHeader title="Browse Listings" />
-            <Text className="text-sm text-neutral-600 mt-2">
+            <Text className="text-sm text-notion-warm-gray-500 mt-2">
               {filterDescription}
             </Text>
             {listings.length > 0 && (
-              <Text className="text-xs text-neutral-500 mt-1">
+              <Text className="text-xs text-notion-warm-gray-500 mt-1">
                 {listings.length} items
               </Text>
             )}
           </View>
         }
         data={listings}
-        renderItem={({ item }) => (
-          <View className="w-1/2">
+        renderItem={({ item, index }) => (
+          <View
+            className="w-1/2 mb-4"
+            style={{
+              paddingLeft: index % 2 === 0 ? 16 : 6,
+              paddingRight: index % 2 === 0 ? 6 : 16,
+            }}
+          >
             <ListingCard listing={item} />
           </View>
         )}
         keyExtractor={(item) => item.id}
         numColumns={2}
-        contentContainerStyle={{ paddingHorizontal: 4, paddingBottom: 120 }}
-        columnWrapperStyle={{ gap: 4 }}
+        contentContainerStyle={{ paddingBottom: 144 }}
+        columnWrapperStyle={{ justifyContent: "space-between" }}
         scrollEventThrottle={16}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -185,8 +188,8 @@ export default function BrowseScreen() {
         onEndReachedThreshold={0.5}
         ListEmptyComponent={
           !isLoading ? (
-            <View className="flex-1 justify-center items-center py-16">
-              <Text className="text-neutral-600 text-center">
+            <View className="flex-1 justify-center items-center py-16 px-6">
+              <Text className="text-notion-warm-gray-500 text-center">
                 No listings found matching your filters
               </Text>
             </View>
@@ -195,7 +198,7 @@ export default function BrowseScreen() {
         ListFooterComponent={
           isFetchingNextPage ? (
             <View className="py-6 items-center">
-              <ActivityIndicator size="small" color="#7c3aed" />
+              <ActivityIndicator size="small" color={COLORS.light.primary} />
             </View>
           ) : null
         }

@@ -12,6 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { getBookings } from "../../api/bookings";
 import { useAuth } from "../../hooks/useAuth";
 import { cn } from "../../theme/cn";
+import { COLORS } from "../../theme/tokens";
 
 export default function BookingsScreen() {
   const [role, setRole] = useState<"renter" | "owner">("renter");
@@ -29,7 +30,7 @@ export default function BookingsScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
-      <View className="px-4 py-3 border-b border-black/10 flex-row">
+      <View className="px-4 py-3 border-b border-border flex-row">
         <TouchableOpacity
           onPress={() => setRole("renter")}
           className={cn(
@@ -70,7 +71,7 @@ export default function BookingsScreen() {
 
       {isLoading ? (
         <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#7c3aed" />
+          <ActivityIndicator size="large" color={COLORS.light.primary} />
         </View>
       ) : (
         <FlatList

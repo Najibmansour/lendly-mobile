@@ -1,13 +1,12 @@
 import axios from "axios";
 import * as SecureStore from "expo-secure-store";
 
-// const localHost =
-//   Platform.OS === "android"
-//     ? // ? "http://192.168.1.7:3000"
-//       "https://lendlyapi.duckdns.org"
-//     : "http://localhost:3000";
+const localHost = "http://192.168.1.8:3000";
+// Platform.OS === "android"
+// ? "http://192.168.1.7:3000"
+// "https://lendlyapi.duckdns.org"
 
-const localHost = "https://lendlyapi.duckdns.org";
+// const localHost = "https://lendlyapi.duckdns.org";
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || `${localHost}/v1`;
 
@@ -45,7 +44,6 @@ apiClient.interceptors.request.use(
   async (config) => {
     // Ideally we rely on the state-set token, but for safety we can read from store if missing
     // or just rely on the `setAuthToken` helper being called by AuthContext.
-    debugger;
     return config;
   },
   (error) => Promise.reject(error),
@@ -61,7 +59,6 @@ export const getApiErrorMessage = (error: any): string => {
     ) {
       return "You must accept the Terms of Service and Privacy Policy to create an account.";
     }
-    debugger;
     return "Please check your information and try again.";
   }
 

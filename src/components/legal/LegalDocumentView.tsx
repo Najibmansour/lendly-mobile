@@ -1,11 +1,12 @@
 import { useRouter } from "expo-router";
 import {
-    ActivityIndicator,
-    ScrollView,
-    Text,
-    View
+  ActivityIndicator,
+  ScrollView,
+  Text,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { COLORS } from "../../theme/tokens";
 import { LegalDocumentResponse } from "../../types/legal";
 import { Button } from "../ui/button";
 
@@ -30,7 +31,7 @@ export function LegalDocumentView({
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
-      <View className="flex-row items-center px-4 py-3 border-b border-black/10 bg-white">
+      <View className="flex-row items-center px-4 py-3 border-b border-border bg-white">
         <Button variant="ghost" size="sm" onPress={() => router.back()}>
           Back
         </Button>
@@ -40,7 +41,7 @@ export function LegalDocumentView({
       </View>
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         <View className="space-y-4">
-          <View className="rounded-2xl bg-notion-warm-white p-4 border border-black/10">
+          <View className="rounded-2xl bg-notion-warm-white p-4 border border-border">
             <Text className="text-2xl font-semibold text-black/95">
               {title}
             </Text>
@@ -53,9 +54,9 @@ export function LegalDocumentView({
 
           {isLoading ? (
             <View className="items-center justify-center py-20">
-              <ActivityIndicator size="large" color="#7c3aed" />
+              <ActivityIndicator size="large" color={COLORS.light.primary} />
               <Text className="mt-3 text-sm text-notion-warm-gray-500">
-                Loading document…
+                Loading document...
               </Text>
             </View>
           ) : error ? (
@@ -65,13 +66,13 @@ export function LegalDocumentView({
               </Text>
             </View>
           ) : content ? (
-            <View className="space-y-3 rounded-2xl bg-white p-4 border border-black/10">
+            <View className="space-y-3 rounded-2xl bg-white p-4 border border-border">
               <Text className="text-base leading-7 text-black/90">
                 {content}
               </Text>
             </View>
           ) : (
-            <View className="rounded-2xl bg-notion-warm-white p-4 border border-black/10">
+            <View className="rounded-2xl bg-notion-warm-white p-4 border border-border">
               <Text className="text-base text-notion-warm-gray-600">
                 {emptyLabel}
               </Text>

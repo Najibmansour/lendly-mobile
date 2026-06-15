@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { MapPin } from "lucide-react-native";
 import { Text, TouchableOpacity, View } from "react-native";
+import { COLORS } from "../../theme/tokens";
 
 interface HomeLocationHeaderProps {
   city?: string;
@@ -23,9 +24,9 @@ export function HomeLocationHeader({
         className="flex-row items-center gap-3"
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       >
-        <MapPin size={18} color="#7c3aed" />
+        <MapPin size={18} color={COLORS.light.notion.purple} />
         <View>
-          <Text className="text-xs text-neutral-600">
+          <Text className="text-xs text-notion-warm-gray-500">
             Explore rentals in
             <Text className="text-xs font-semibold text-primary">{city}</Text>
           </Text>

@@ -1,5 +1,6 @@
 import { CheckCircle, Flag, Lock, MessageSquare } from "lucide-react-native";
 import { Text, TouchableOpacity, View } from "react-native";
+import { COLORS } from "../../theme/tokens";
 
 interface TrustSectionProps {
   onReport?: () => void;
@@ -25,7 +26,7 @@ const trustIndicators = [
 
 export function TrustSection({ onReport }: TrustSectionProps) {
   return (
-    <View className="bg-white rounded-2xl border border-black/10 p-4 mb-6">
+    <View className="bg-white rounded-2xl border border-border p-4 mb-6">
       <Text className="text-lg font-semibold text-black/95 mb-4">
         Safety & Trust
       </Text>
@@ -43,7 +44,11 @@ export function TrustSection({ onReport }: TrustSectionProps) {
             }`}
           >
             <View className="size-10 rounded-full bg-notion-badge-bg justify-center items-center mr-3 flex-shrink-0">
-              <Icon size={18} color="#7c3aed" strokeWidth={2} />
+              <Icon
+                size={18}
+                color={COLORS.light.notion.purple}
+                strokeWidth={2}
+              />
             </View>
             <View className="flex-1">
               <Text className="text-sm font-semibold text-black/95 mb-0.5">

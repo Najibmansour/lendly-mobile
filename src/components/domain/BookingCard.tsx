@@ -68,8 +68,8 @@ export function BookingCard({ booking, role }: BookingCardProps) {
 
   const counterpartyLabel =
     role === "owner"
-      ? `Renter: ${booking.renter?.firstName ?? "—"}`
-      : `Host: ${booking.listing?.owner?.firstName ?? booking.listing?.ownerId ?? "—"}`;
+      ? `Renter: ${booking.renter?.firstName ?? "-"}`
+      : `Host: ${booking.listing?.owner?.firstName ?? booking.listing?.ownerId ?? "-"}`;
 
   return (
     <Link href={`/booking/${booking.id}`} asChild>

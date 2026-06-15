@@ -67,7 +67,7 @@ export default function MyDataScreen() {
         {authLoading || isLoading ? (
           <View className="items-center py-20">
             <Text className="text-sm text-notion-warm-gray-500">
-              Loading your data…
+              Loading your data...
             </Text>
           </View>
         ) : error ? (

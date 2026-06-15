@@ -19,12 +19,16 @@ export function HorizontalListingCarousel({
     <View>
       <FlatList
         data={items}
-        renderItem={({ item }) => <ListingCard listing={item} />}
+        renderItem={({ item }) => (
+          <View className="w-48 mr-3">
+            <ListingCard listing={item} />
+          </View>
+        )}
         keyExtractor={(item) => item.id}
         horizontal
         showsHorizontalScrollIndicator={false}
         scrollEventThrottle={16}
-        contentContainerStyle={{ paddingHorizontal: 4 }}
+        contentContainerStyle={{ paddingHorizontal: 16 }}
         snapToInterval={200}
       />
     </View>

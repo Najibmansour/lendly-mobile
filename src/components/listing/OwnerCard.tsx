@@ -6,6 +6,7 @@ import {
 import { User } from "@/src/types/api";
 import { ChevronRight } from "lucide-react-native";
 import { Text, TouchableOpacity, View } from "react-native";
+import { COLORS } from "../../theme/tokens";
 
 interface OwnerCardProps {
   owner?: User;
@@ -58,7 +59,7 @@ export function OwnerCard({
           </Text>
         )}
       </View>
-      <ChevronRight size={20} color="#7c3aed" />
+      <ChevronRight size={20} color={COLORS.light.notion.purple} />
     </TouchableOpacity>
   );
 }

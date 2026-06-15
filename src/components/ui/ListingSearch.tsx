@@ -51,7 +51,7 @@ export function ListingSearch({
   const categoryOptions = useMemo(() => taxonomy?.categories ?? [], [taxonomy]);
 
   return (
-    <View className="bg-white rounded-[28px] p-3  shadow-sm ">
+    <View className="bg-white rounded-2xl border border-border p-3 shadow-sm">
       {/* Quick Search Header */}
 
       <View className="w-full flex flex-row">
@@ -69,7 +69,7 @@ export function ListingSearch({
         <View className="flex-row items-center justify-between px-2 pb-3">
           <TouchableOpacity
             onPress={() => setExpanded(!expanded)}
-            className="size-10 rounded-xl bg-neutral-100 items-center justify-center"
+            className="size-10 rounded-lg bg-notion-warm-white border border-border items-center justify-center"
           >
             <SlidersHorizontal size={18} color="#111" />
           </TouchableOpacity>
@@ -84,9 +84,11 @@ export function ListingSearch({
                 {category && (
                   <TouchableOpacity
                     onPress={() => onCategoryChange("")}
-                    className="px-2 py-1 rounded-full bg-neutral-100"
+                    className="px-2 py-1 rounded-full bg-notion-warm-white border border-border"
                   >
-                    <Text className="text-xs text-neutral-600">Clear</Text>
+                    <Text className="text-xs text-notion-warm-gray-500">
+                      Clear
+                    </Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -105,7 +107,7 @@ export function ListingSearch({
                         className={`rounded-full border px-3 py-2 min-w-[80px] items-center ${
                           selected
                             ? "border-notion-purple bg-notion-purple/10"
-                            : "border-black/10 bg-white"
+                            : "border-border bg-white"
                         }`}
                       >
                         <Text
@@ -135,9 +137,11 @@ export function ListingSearch({
                       onCityChange("");
                       onAreaChange("");
                     }}
-                    className="px-2 py-1 rounded-full bg-neutral-100"
+                    className="px-2 py-1 rounded-full bg-notion-warm-white border border-border"
                   >
-                    <Text className="text-xs text-neutral-600">Clear</Text>
+                    <Text className="text-xs text-notion-warm-gray-500">
+                      Clear
+                    </Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -154,7 +158,7 @@ export function ListingSearch({
                       className={`rounded-full border px-3 py-2 min-w-[80px] items-center ${
                         selected
                           ? "border-notion-purple bg-notion-purple/10"
-                          : "border-black/10 bg-white"
+                          : "border-border bg-white"
                       }`}
                     >
                       <Text
@@ -181,7 +185,7 @@ export function ListingSearch({
                         className={`rounded-full border px-3 py-2 min-w-[80px] items-center ${
                           selected
                             ? "border-notion-purple bg-notion-purple/10"
-                            : "border-black/10 bg-white"
+                            : "border-border bg-white"
                         }`}
                       >
                         <Text
@@ -208,9 +212,11 @@ export function ListingSearch({
                 {sort !== "newest" && (
                   <TouchableOpacity
                     onPress={() => onSortChange("newest")}
-                    className="px-2 py-1 rounded-full bg-neutral-100"
+                    className="px-2 py-1 rounded-full bg-notion-warm-white border border-border"
                   >
-                    <Text className="text-xs text-neutral-600">Clear</Text>
+                    <Text className="text-xs text-notion-warm-gray-500">
+                      Clear
+                    </Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -224,7 +230,7 @@ export function ListingSearch({
                       className={`rounded-full border px-3 py-2 min-w-[80px] items-center ${
                         selected
                           ? "border-notion-purple bg-notion-purple/10"
-                          : "border-black/10 bg-white"
+                          : "border-border bg-white"
                       }`}
                     >
                       <Text

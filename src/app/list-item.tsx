@@ -211,13 +211,13 @@ export default function ListItemScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-[#f6f2ff]" edges={["top"]}>
+    <SafeAreaView className="flex-1 bg-notion-warm-white" edges={["top"]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1"
       >
         <View className="flex-1">
-          <View className="overflow-hidden rounded-t-[32px] border border-purple-100 bg-white/95 px-5 py-6 shadow-sm">
+          <View className="overflow-hidden rounded-t-3xl border border-border bg-white px-5 py-6 shadow-sm">
             <Text className="text-3xl font-bold tracking-tight text-black/95">
               List your item
             </Text>
@@ -226,7 +226,7 @@ export default function ListItemScreen() {
               <Stepper currentStep={currentStep} totalSteps={5} />
             </View>
           </View>
-          <View className="flex-1 bg-white border border-gray-100 pt-3">
+          <View className="flex-1 bg-white border border-border pt-3">
             {renderStep()}
           </View>
         </View>

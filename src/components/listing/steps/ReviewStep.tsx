@@ -1,6 +1,7 @@
 import { Image as ExpoImage } from "expo-image";
 import { DollarSign, MapPin } from "lucide-react-native";
 import { ScrollView, Text, View } from "react-native";
+import { COLORS } from "../../../theme/tokens";
 import { CategoryDetail, TagDetail } from "../../../types/api";
 import { ListingFormData } from "../../../types/listing";
 import { Badge } from "../../ui/badge";
@@ -48,7 +49,7 @@ export function ReviewStep({
           </View>
 
           {/* Basic Info */}
-          <View className="rounded-[28px] border border-purple-100 bg-[#fbf8ff] p-4">
+          <View className="rounded-2xl border border-border bg-notion-warm-white p-4">
             <Text className="text-sm font-medium text-black/95 mb-2">
               Basic Information
             </Text>
@@ -80,7 +81,7 @@ export function ReviewStep({
           </View>
 
           {/* Pricing */}
-          <View className="rounded-[28px] border border-purple-100 bg-[#fbf8ff] p-4">
+          <View className="rounded-2xl border border-border bg-notion-warm-white p-4">
             <Text className="text-sm font-medium text-black/95 mb-3">
               Pricing
             </Text>
@@ -94,7 +95,10 @@ export function ReviewStep({
                     {pricing.period}
                   </Text>
                   <View className="flex-row items-center">
-                    <DollarSign size={14} color="#7c3aed" />
+                    <DollarSign
+                      size={14}
+                      color={COLORS.light.notion.purple}
+                    />
                     <Text className="text-sm font-medium text-notion-purple">
                       {pricing.rate?.toFixed(2)}
                     </Text>
@@ -105,7 +109,7 @@ export function ReviewStep({
           </View>
 
           {/* Photos */}
-          <View className="rounded-[28px] border border-purple-100 bg-[#fbf8ff] p-4">
+          <View className="rounded-2xl border border-border bg-notion-warm-white p-4">
             <Text className="text-sm font-medium text-black/95 mb-3">
               Photos ({data.images.length})
             </Text>
@@ -129,13 +133,17 @@ export function ReviewStep({
           </View>
 
           {/* Location */}
-          <View className="rounded-[28px] border border-purple-100 bg-[#fbf8ff] p-4">
+          <View className="rounded-2xl border border-border bg-notion-warm-white p-4">
             <Text className="text-sm font-medium text-black/95 mb-2">
               Pickup Location
             </Text>
             {data.location ? (
               <View className="flex-row items-start space-x-2">
-                <MapPin size={16} color="#7c3aed" className="mt-0.5" />
+                <MapPin
+                  size={16}
+                  color={COLORS.light.notion.purple}
+                  className="mt-0.5"
+                />
                 <Text className="text-sm text-notion-warm-gray-500 flex-1">
                   {data.location.area
                     ? `${data.location.area}, ${data.location.city}`
@@ -151,7 +159,7 @@ export function ReviewStep({
         </View>
       </ScrollView>
 
-      <View className="px-6 py-4 border-t border-gray-100 bg-[#faf7ff]">
+      <View className="px-6 py-4 border-t border-border bg-white">
         <View className="flex-row space-x-3">
           <Button
             variant="outline"

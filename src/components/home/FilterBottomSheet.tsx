@@ -1,7 +1,8 @@
 import { useRouter } from "expo-router";
 import { X } from "lucide-react-native";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import locations from "../../data/locations.json";
 import { useTaxonomy } from "../../hooks/useTaxonomy";
 
 interface FilterBottomSheetProps {
@@ -18,7 +19,10 @@ interface FilterState {
 
 const CITIES = [
   { label: "All cities", value: "all" },
-  { label: "Paris", value: "Paris" },
+  ...locations.map((location) => ({
+    label: location.city,
+    value: location.city,
+  })),
 ];
 
 const SORTS = [
@@ -54,18 +58,25 @@ export function FilterBottomSheet({
 
   const [filters, setFilters] = useState<FilterState>({
     category: "all",
-    city: city,
+    city: city ?? "all",
     sort: "newest",
   });
+
+  useEffect(() => {
+    if (visible) {
+      setFilters((current) => ({
+        ...current,
+        city: city ?? "all",
+      }));
+    }
+  }, [city, visible]);
 
   const handleCategorySelect = (value: string) => {
     setFilters({ ...filters, category: value });
   };
 
   const handleCitySelect = (value: string) => {
-    if (value !== "all") {
-      setFilters({ ...filters, city: value });
-    }
+    setFilters({ ...filters, city: value });
   };
 
   const handleSortSelect = (value: string) => {
@@ -97,7 +108,7 @@ export function FilterBottomSheet({
   const handleResetFilters = () => {
     setFilters({
       category: "all",
-      city: city,
+      city: city ?? "all",
       sort: "newest",
     });
   };

@@ -25,16 +25,21 @@ export function RecentlyAddedGrid({ items, onSeeAll }: RecentlyAddedGridProps) {
       />
       <FlatList
         data={displayItems}
-        renderItem={({ item }) => (
-          <View className="w-1/2">
+        renderItem={({ item, index }) => (
+          <View
+            className="w-1/2 mb-4"
+            style={{
+              paddingLeft: index % 2 === 0 ? 16 : 6,
+              paddingRight: index % 2 === 0 ? 6 : 16,
+            }}
+          >
             <ListingCard listing={item} />
           </View>
         )}
         keyExtractor={(item) => item.id}
         numColumns={2}
         scrollEnabled={false}
-        columnWrapperStyle={{ gap: 4 }}
-        contentContainerStyle={{ paddingHorizontal: 4 }}
+        columnWrapperStyle={{ justifyContent: "space-between" }}
       />
     </View>
   );

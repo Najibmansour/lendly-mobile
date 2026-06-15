@@ -4,7 +4,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import * as authApi from "../api/auth";
 import { setAuthToken } from "../api/client";
 import { queryClient } from "../lib/react-query";
-import { LoginDto, RegisterDto, User } from "../types/api";
+import { AuthResponse, LoginDto, RegisterDto, User } from "../types/api";
 
 interface AuthContextType {
   user: User | null;
@@ -21,6 +21,46 @@ const AuthContext = createContext<AuthContextType>({
   signUp: async () => {},
   signOut: async () => {},
 });
+
+type AccessTokenPayload = {
+  sub?: string;
+  email?: string;
+};
+
+const decodeAccessToken = (token: string): AccessTokenPayload | null => {
+  try {
+    const payload = token.split(".")[1];
+    if (!payload || typeof atob !== "function") return null;
+
+    const normalizedPayload = payload
+      .replace(/-/g, "+")
+      .replace(/_/g, "/")
+      .padEnd(Math.ceil(payload.length / 4) * 4, "=");
+
+    return JSON.parse(atob(normalizedPayload));
+  } catch {
+    return null;
+  }
+};
+
+const createSessionUser = (
+  response: AuthResponse,
+  fallbackEmail: string,
+  fallbackName?: Pick<RegisterDto, "firstName" | "lastName">,
+): User => {
+  if (response.user) return response.user;
+
+  const payload = decodeAccessToken(response.accessToken);
+
+  return {
+    id: payload?.sub ?? "",
+    email: payload?.email ?? fallbackEmail,
+    firstName: fallbackName?.firstName ?? "",
+    lastName: fallbackName?.lastName ?? "",
+    role: "USER",
+    createdAt: new Date().toISOString(),
+  };
+};
 
 export function useAuth() {
   return useContext(AuthContext);
@@ -66,10 +106,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (!user && !inAuthGroup) {
       // Redirect to login if not authenticated and trying to access protected route
-      router.push("/(auth)/login");
+      router.replace("/login");
+    } else if (user && inAuthGroup) {
+      router.replace("/home");
     }
-    // Navigation after sign in/up is handled in the respective components
-  }, [user, segments, isLoading]);
+  }, [user, segments, isLoading, router]);
 
   const signIn = async (data: LoginDto) => {
     setIsLoading(true);
@@ -81,9 +122,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await SecureStore.setItemAsync("refreshToken", response.refreshToken);
       }
       setAuthToken(response.accessToken);
-      // Fetch user data using the new token
-      const userData = await authApi.getMe();
-      setUser(userData);
+      setUser(createSessionUser(response, data.email));
+
+      authApi
+        .getMe()
+        .then(setUser)
+        .catch((error) => {
+          console.error("Failed to fetch user", error);
+        });
     } catch (error) {
       throw error;
     } finally {
@@ -101,9 +147,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await SecureStore.setItemAsync("refreshToken", response.refreshToken);
       }
       setAuthToken(response.accessToken);
-      // Fetch user data using the new token
-      const userData = await authApi.getMe();
-      setUser(userData);
+      setUser(
+        createSessionUser(response, data.email, {
+          firstName: data.firstName,
+          lastName: data.lastName,
+        }),
+      );
+
+      authApi
+        .getMe()
+        .then(setUser)
+        .catch((error) => {
+          console.error("Failed to fetch user", error);
+        });
     } catch (error) {
       throw error;
     } finally {
@@ -114,7 +170,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     try {
       await authApi.logout();
-    } catch (e) {
+    } catch {
       // Ignore logout errors (e.g. token already invalid)
     }
     await SecureStore.deleteItemAsync("accessToken");

@@ -1,14 +1,15 @@
 import { Heart, Share2 } from "lucide-react-native";
 import { useState } from "react";
 import {
-    Image,
-    NativeScrollEvent,
-    NativeSyntheticEvent,
-    ScrollView,
-    Text,
-    TouchableOpacity,
-    View,
+  Image,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
+import { COLORS } from "../../theme/tokens";
 
 interface ImageCarouselProps {
   images: string[];
@@ -26,9 +27,6 @@ export function ImageCarousel({
   isFavorited = false,
 }: ImageCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isImageLoading, setIsImageLoading] = useState<Record<number, boolean>>(
-    {},
-  );
   const [imageError, setImageError] = useState<Record<number, boolean>>({});
 
   // Use provided images as-is; handle load errors per-image and show placeholders if they fail.
@@ -45,10 +43,6 @@ export function ImageCarousel({
 
   const handleFavoritePress = () => {
     onFavoriteToggle?.(!isFavorited);
-  };
-
-  const handleImageLoad = (index: number) => {
-    setIsImageLoading((prev) => ({ ...prev, [index]: false }));
   };
 
   const handleImageError = (index: number) => {
@@ -83,7 +77,6 @@ export function ImageCarousel({
                     source={{ uri: imageUrl }}
                     style={{ width: "100%", height: "100%" }}
                     resizeMode="cover"
-                    onLoad={() => handleImageLoad(index)}
                     onError={() => handleImageError(index)}
                   />
                 )}
@@ -106,7 +99,11 @@ export function ImageCarousel({
             className="absolute top-4 right-4 bg-white/95 rounded-lg p-2.5 shadow-card"
             style={{ marginRight: validImages.length > 1 ? 0 : 0 }}
           >
-            <Share2 size={20} color="#7c3aed" strokeWidth={2} />
+            <Share2
+              size={20}
+              color={COLORS.light.notion.purple}
+              strokeWidth={2}
+            />
           </TouchableOpacity>
 
           {/* Favorite Button - top left */}
@@ -118,7 +115,7 @@ export function ImageCarousel({
           >
             <Heart
               size={20}
-              color={isFavorited ? "#ef4444" : "#7c3aed"}
+              color={isFavorited ? "#ef4444" : COLORS.light.notion.purple}
               fill={isFavorited ? "#ef4444" : "none"}
               strokeWidth={2}
             />
@@ -152,7 +149,11 @@ export function ImageCarousel({
             onPress={onShare}
             className="absolute top-4 right-4 bg-white/95 rounded-lg p-2.5 shadow-card"
           >
-            <Share2 size={20} color="#7c3aed" strokeWidth={2} />
+            <Share2
+              size={20}
+              color={COLORS.light.notion.purple}
+              strokeWidth={2}
+            />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -163,7 +164,7 @@ export function ImageCarousel({
           >
             <Heart
               size={20}
-              color={isFavorited ? "#ef4444" : "#7c3aed"}
+              color={isFavorited ? "#ef4444" : COLORS.light.notion.purple}
               fill={isFavorited ? "#ef4444" : "none"}
               strokeWidth={2}
             />

@@ -1,5 +1,6 @@
 import { MapPin } from "lucide-react-native";
 import { Text, View } from "react-native";
+import { COLORS } from "../../theme/tokens";
 
 interface LocationCardProps {
   address?: string;
@@ -17,14 +18,14 @@ export function LocationCard({
   const displayAddress = address || city || "Location not available";
 
   return (
-    <View className="bg-white border border-black/10 rounded-2xl p-4 mb-6">
+    <View className="bg-white border border-border rounded-2xl p-4 mb-6">
       <Text className="text-lg font-semibold text-black/95 mb-4">Location</Text>
 
       {/* Address Display */}
       <View className="flex-row items-start mb-4">
         <MapPin
           size={18}
-          color="#615d59"
+          color={COLORS.light.notion.warmGray500}
           className="mr-2 mt-0.5"
           strokeWidth={2}
         />
@@ -43,7 +44,7 @@ export function LocationCard({
 
       {/* Map Preview Placeholder (approximate only) */}
       {latitude && longitude && (
-        <View className="mt-4 h-32 bg-notion-warm-white rounded-xl justify-center items-center">
+        <View className="mt-4 h-32 bg-notion-warm-white rounded-xl border border-border justify-center items-center">
           <Text className="text-sm text-notion-warm-gray-500 text-center px-4">
             Map preview (approximate area shown)
           </Text>

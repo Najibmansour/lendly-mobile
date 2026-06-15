@@ -233,7 +233,7 @@ export interface BookingPaymentUpdateDto {
   paymentReference?: string;
 }
 
-/** POST /bookings/:id/complete — server rejects if rental period has not ended. */
+/** POST /bookings/:id/complete - server rejects if rental period has not ended. */
 export interface CompleteBookingDto {
   party: "renter" | "owner";
 }

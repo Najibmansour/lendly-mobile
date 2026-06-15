@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link, useRouter } from "expo-router";
+import { Redirect, Link, useRouter } from "expo-router";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { Alert, ScrollView, Text, View } from "react-native";
 import * as z from "zod";
@@ -40,7 +40,7 @@ const registerSchema = z.object({
 type RegisterFormData = z.input<typeof registerSchema>;
 
 export default function RegisterScreen() {
-  const { signUp, isLoading } = useAuth();
+  const { signUp, isLoading, user } = useAuth();
   const router = useRouter();
   const {
     control,
@@ -60,10 +60,13 @@ export default function RegisterScreen() {
     },
   });
 
+  if (user) {
+    return <Redirect href="/home" />;
+  }
+
   const onSubmit: SubmitHandler<RegisterFormData> = async (data) => {
     try {
       await signUp(data);
-      router.replace("/(tabs)/home");
     } catch (error: any) {
       const errorMessage = getApiErrorMessage(error);
       Alert.alert("Registration Failed", errorMessage);

@@ -1,5 +1,19 @@
 import { useRouter } from "expo-router";
+import {
+  Bike,
+  BookOpen,
+  Box,
+  Dumbbell,
+  Gamepad2,
+  Guitar,
+  Laptop,
+  Sofa,
+  Wrench,
+  Zap,
+} from "lucide-react-native";
+import type { LucideIcon } from "lucide-react-native";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { COLORS } from "../../theme/tokens";
 import { CategoryItem } from "../../types/api";
 
 interface CategoryScrollerProps {
@@ -7,17 +21,17 @@ interface CategoryScrollerProps {
   city?: string;
 }
 
-const CATEGORY_ICONS: Record<string, string> = {
-  bikes: "🚲",
-  mobility: "🛴",
-  tools: "🔧",
-  electronics: "💻",
-  sports: "⚽",
-  furniture: "🪑",
-  books: "📚",
-  music: "🎸",
-  toys: "🧸",
-  other: "📦",
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  bikes: Bike,
+  mobility: Zap,
+  tools: Wrench,
+  electronics: Laptop,
+  sports: Dumbbell,
+  furniture: Sofa,
+  books: BookOpen,
+  music: Guitar,
+  toys: Gamepad2,
+  other: Box,
 };
 
 export function CategoryScroller({
@@ -49,7 +63,7 @@ export function CategoryScroller({
         contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
       >
         {categories.map((category) => {
-          const icon = CATEGORY_ICONS[category.name] || "📦";
+          const Icon = CATEGORY_ICONS[category.name] || Box;
           return (
             <TouchableOpacity
               key={category.name}
@@ -57,13 +71,13 @@ export function CategoryScroller({
               className="items-center active:opacity-70"
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <View className="size-14 bg-neutral-100 rounded-xl items-center justify-center mb-2">
-                <Text className="text-2xl">{icon}</Text>
+              <View className="size-14 bg-notion-warm-white border border-border rounded-xl items-center justify-center mb-2">
+                <Icon size={24} color={COLORS.light.notion.purple} />
               </View>
               <Text className="text-xs font-medium text-black/95 text-center">
                 {category.name.charAt(0).toUpperCase() + category.name.slice(1)}
               </Text>
-              <Text className="text-xs text-neutral-500">
+              <Text className="text-xs text-notion-warm-gray-500">
                 {category.count} items
               </Text>
             </TouchableOpacity>

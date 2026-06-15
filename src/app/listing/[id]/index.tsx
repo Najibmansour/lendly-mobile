@@ -10,6 +10,7 @@ import { TagsDisplay } from "@/src/components/listing/TagsDisplay";
 import { TrustSection } from "@/src/components/listing/TrustSection";
 import { Button } from "@/src/components/ui/button";
 import { formatPricingInfo, formatTitle } from "@/src/lib/listing-utils";
+import { COLORS } from "@/src/theme/tokens";
 import { useQuery } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
@@ -41,7 +42,7 @@ export default function ListingDetailsScreen() {
   if (isLoading) {
     return (
       <View className="flex-1 justify-center items-center bg-white">
-        <ActivityIndicator size="large" color="#7c3aed" />
+        <ActivityIndicator size="large" color={COLORS.light.primary} />
       </View>
     );
   }
@@ -203,7 +204,7 @@ export default function ListingDetailsScreen() {
       </ScrollView>
 
       {/* Floating Action Bar */}
-      <View className="absolute bottom-0 left-0 right-0 bg-white border-t border-black/10 p-4">
+      <View className="absolute bottom-0 left-0 right-0 bg-white border-t border-border p-4">
         <View className="flex-row gap-3">
           {/* Save to Favorites */}
           <TouchableOpacity

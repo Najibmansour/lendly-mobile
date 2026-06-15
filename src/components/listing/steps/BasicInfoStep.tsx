@@ -91,7 +91,7 @@ export function BasicInfoStep({
     <View className="flex-1">
       <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
         <View className="py-6">
-          <View className="rounded-[28px] border border-purple-100 bg-[#fbf8ff] p-5 space-y-6">
+          <View className="rounded-2xl border border-border bg-notion-warm-white p-5 space-y-6">
             <View>
               <Text className="text-lg font-semibold text-black/95">
                 Tell guests what makes your item special
@@ -148,7 +148,7 @@ export function BasicInfoStep({
               </Text>
             </View>
 
-            <View className="rounded-[24px] border border-purple-100 bg-white p-4">
+            <View className="rounded-2xl border border-border bg-white p-4">
               <Text className="text-sm font-medium text-black/95 mb-2">
                 Category
               </Text>
@@ -165,7 +165,7 @@ export function BasicInfoStep({
                       className={`px-3 py-2 rounded-md border ${
                         categoryId === cat.id
                           ? "bg-notion-badge-bg border-notion-purple"
-                          : "bg-white border-gray-200"
+                          : "bg-white border-border"
                       }`}
                     >
                       <Text
@@ -188,7 +188,7 @@ export function BasicInfoStep({
               )}
             </View>
 
-            <View className="rounded-[24px] border border-purple-100 bg-white p-4">
+            <View className="rounded-2xl border border-border bg-white p-4">
               <Text className="text-sm font-medium text-black/95 mb-2">
                 Condition
               </Text>
@@ -200,7 +200,7 @@ export function BasicInfoStep({
                     className={`px-3 py-2 rounded-full border ${
                       condition === cond
                         ? "bg-notion-purple/10 border-notion-purple"
-                        : "bg-white border-gray-200"
+                        : "bg-white border-border"
                     }`}
                   >
                     <Text
@@ -222,7 +222,7 @@ export function BasicInfoStep({
               )}
             </View>
 
-            <View className="rounded-[24px] border border-purple-100 bg-white p-4">
+            <View className="rounded-2xl border border-border bg-white p-4">
               <Text className="text-sm font-medium text-black/95 mb-2">
                 Tags (Optional)
               </Text>
@@ -239,7 +239,7 @@ export function BasicInfoStep({
                       className={`px-3 py-2 rounded-full border ${
                         selectedTagIds.includes(tag.id)
                           ? "bg-notion-badge-bg border-notion-purple"
-                          : "bg-white border-gray-200"
+                          : "bg-white border-border"
                       }`}
                     >
                       <Text
@@ -272,7 +272,7 @@ export function BasicInfoStep({
         </View>
       </ScrollView>
 
-      <View className="px-6 py-4 border-t border-gray-100 bg-[#faf7ff]">
+      <View className="px-6 py-4 border-t border-border bg-white">
         <Button
           onPress={handleSubmit(onSubmit)}
           disabled={!isValid}

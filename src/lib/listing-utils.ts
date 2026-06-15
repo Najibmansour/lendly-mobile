@@ -95,10 +95,10 @@ export function formatTitle(title: string, maxLength = 60): string {
   const lastSpace = truncated.lastIndexOf(" ");
 
   if (lastSpace > 0) {
-    return truncated.substring(0, lastSpace) + "…";
+    return truncated.substring(0, lastSpace) + "...";
   }
 
-  return truncated + "…";
+  return truncated + "...";
 }
 
 /**
@@ -138,10 +138,10 @@ export function getConditionColor(
 export function getConditionColorValue(
   color: "green" | "teal" | "orange" | null,
 ): string {
-  if (color === "green") return "#1aae39";
-  if (color === "teal") return "#2a9d99";
-  if (color === "orange") return "#dd5b00";
-  return "#615d59";
+  if (color === "green") return "hsl(135 85% 35%)";
+  if (color === "teal") return "hsl(175 70% 40%)";
+  if (color === "orange") return "hsl(25 100% 45%)";
+  return "hsl(30 5% 40%)";
 }
 
 /**
@@ -173,9 +173,9 @@ export function formatDescription(
   if (lastPeriod > maxChars * 0.8) {
     displayText = trimmed.substring(0, lastPeriod + 1);
   } else if (lastSpace > 0) {
-    displayText = trimmed.substring(0, lastSpace) + "…";
+    displayText = trimmed.substring(0, lastSpace) + "...";
   } else {
-    displayText += "…";
+    displayText += "...";
   }
 
   return { displayText, isTruncated: true, fullText: trimmed };
@@ -198,7 +198,9 @@ export function formatRating(
     return null;
   }
 
-  return `${rating.toFixed(1)} ★ (${reviewCount} ${reviewCount === 1 ? "review" : "reviews"})`;
+  return `${rating.toFixed(1)} stars (${reviewCount} ${
+    reviewCount === 1 ? "review" : "reviews"
+  })`;
 }
 
 /**

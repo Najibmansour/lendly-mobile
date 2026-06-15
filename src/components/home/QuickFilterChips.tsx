@@ -19,12 +19,14 @@ interface QuickFilterChipsProps {
   city?: string;
 }
 
-export function QuickFilterChips({ city = "Paris" }: QuickFilterChipsProps) {
+export function QuickFilterChips({ city }: QuickFilterChipsProps) {
   const router = useRouter();
 
   const handleChipPress = (chip: QuickFilterChip) => {
     const params = new URLSearchParams();
-    params.append("city", city);
+    if (city) {
+      params.append("city", city);
+    }
     params.append(chip.filterKey, chip.filterValue);
     router.push(`/browse?${params.toString()}`);
   };

@@ -22,6 +22,7 @@ import {
   toUtcDate,
   toUtcIso,
 } from "../../lib/booking";
+import { COLORS } from "../../theme/tokens";
 
 export default function BookListingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -286,13 +287,13 @@ export default function BookListingScreen() {
     if (startDate) {
       marks[startDate] = {
         startingDay: true,
-        color: "#7c3aed",
+            color: COLORS.light.notion.purple,
         textColor: "white",
       };
       if (endDate) {
         marks[endDate] = {
           endingDay: true,
-          color: "#7c3aed",
+          color: COLORS.light.notion.purple,
           textColor: "white",
         };
 
@@ -302,7 +303,10 @@ export default function BookListingScreen() {
 
         while (current < end) {
           const dateStr = format(current, "yyyy-MM-dd");
-          marks[dateStr] = { color: "#f5f3ff", textColor: "#7c3aed" };
+          marks[dateStr] = {
+            color: COLORS.light.notion.badgeBg,
+            textColor: COLORS.light.notion.purple,
+          };
           current = addDays(current, 1);
         }
       }
@@ -402,7 +406,7 @@ export default function BookListingScreen() {
   if (isLoadingListing) {
     return (
       <View className="flex-1 justify-center items-center bg-white">
-        <ActivityIndicator color="#7c3aed" />
+        <ActivityIndicator color={COLORS.light.primary} />
       </View>
     );
   }
@@ -417,15 +421,15 @@ export default function BookListingScreen() {
           Select Dates
         </Text>
 
-        <View className="mb-6 border border-black/10 rounded-notion overflow-hidden bg-white shadow-card">
+        <View className="mb-6 border border-border rounded-notion overflow-hidden bg-white shadow-card">
           <Calendar
             onDayPress={onDayPress}
             markedDates={markedDates}
             markingType={"period"}
             disableAllTouchEventsForDisabledDays
             theme={{
-              todayTextColor: "#7c3aed",
-              arrowColor: "#7c3aed",
+              todayTextColor: COLORS.light.notion.purple,
+              arrowColor: COLORS.light.notion.purple,
               textDayFontFamily: "Inter",
               textMonthFontFamily: "Inter",
               textDayHeaderFontFamily: "Inter",
@@ -434,7 +438,7 @@ export default function BookListingScreen() {
         </View>
 
         {bookingUnitOptions.length > 0 ? (
-          <View className="mb-6 rounded-xl border border-black/10 bg-white p-4">
+          <View className="mb-6 rounded-xl border border-border bg-white p-4">
             <Text className="text-base font-semibold text-black/95">
               Choose booking unit
             </Text>
@@ -462,7 +466,7 @@ export default function BookListingScreen() {
             </View>
           </View>
         ) : listing && availableBookingUnits.length === 1 ? (
-          <View className="mb-6 rounded-xl border border-black/10 bg-white p-4">
+          <View className="mb-6 rounded-xl border border-border bg-white p-4">
             <Text className="text-base font-semibold text-black/95">
               Booking unit
             </Text>
@@ -479,7 +483,7 @@ export default function BookListingScreen() {
         ) : null}
 
         {effectiveUnitPreference === "HOUR" ? (
-          <View className="mb-6 rounded-xl border border-black/10 bg-white p-4">
+          <View className="mb-6 rounded-xl border border-border bg-white p-4">
             <Text className="text-base font-semibold text-black/95">
               Select times
             </Text>
@@ -570,7 +574,7 @@ export default function BookListingScreen() {
             </Text>
             {availability.map((block) => (
               <Text key={block.id} className="text-sm text-red-900">
-                {format(parseISO(block.startDate), "MMM d, yyyy")} —{" "}
+                {format(parseISO(block.startDate), "MMM d, yyyy")} -{" "}
                 {format(parseISO(block.endDate), "MMM d, yyyy")}
               </Text>
             ))}
@@ -610,7 +614,7 @@ export default function BookListingScreen() {
           </Card>
         ) : null}
       </ScrollView>
-      <View className="p-4 border-t border-black/10 bg-white">
+      <View className="p-4 border-t border-border bg-white">
         <Button
           onPress={handleBook}
           className="w-full"

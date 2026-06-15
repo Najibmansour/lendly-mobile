@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link, useRouter } from "expo-router";
+import { Redirect, Link } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
 import { Alert, Text, View } from "react-native";
 import * as z from "zod";
@@ -23,8 +23,7 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function LoginScreen() {
-  const { signIn, isLoading } = useAuth();
-  const router = useRouter();
+  const { signIn, isLoading, user } = useAuth();
 
   const {
     control,
@@ -38,11 +37,13 @@ export default function LoginScreen() {
     },
   });
 
+  if (user) {
+    return <Redirect href="/home" />;
+  }
+
   const onSubmit = async (data: LoginFormData) => {
     try {
       await signIn(data);
-      // Navigate to home after successful sign in
-      router.replace("/(tabs)/home");
     } catch (error: any) {
       const msg = error.response?.data?.message;
       const errorMessage = Array.isArray(msg)

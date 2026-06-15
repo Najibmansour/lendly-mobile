@@ -4,10 +4,11 @@ import { Camera, ImageIcon, Upload, X } from "lucide-react-native";
 import { useState } from "react";
 import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import DraggableFlatList, {
-    RenderItemParams,
+  RenderItemParams,
 } from "react-native-draggable-flatlist";
 import Toast from "react-native-toast-message";
 import { getUploadUrl } from "../../../api/listings";
+import { COLORS } from "../../../theme/tokens";
 import { ListingFormData, UploadedImage } from "../../../types/listing";
 import { Button } from "../../ui/button";
 // import { getUploadUrl } from "../../../api/listings"; // Adjust path if needed
@@ -305,7 +306,7 @@ export function PhotosStep({
               disabled={uploading || data.images.length >= MAX_IMAGES}
               className="flex-1 bg-notion-badge-bg border border-notion-purple/20 rounded-lg p-4 items-center"
             >
-              <ImageIcon size={24} color="#7c3aed" />
+              <ImageIcon size={24} color={COLORS.light.notion.purple} />
               <Text className="text-notion-purple font-medium mt-2">
                 Gallery
               </Text>
@@ -316,7 +317,7 @@ export function PhotosStep({
               disabled={uploading || data.images.length >= MAX_IMAGES}
               className="flex-1 bg-notion-badge-bg border border-notion-purple/20 rounded-lg p-4 items-center"
             >
-              <Camera size={24} color="#7c3aed" />
+              <Camera size={24} color={COLORS.light.notion.purple} />
               <Text className="text-notion-purple font-medium mt-2">
                 Camera
               </Text>
@@ -343,7 +344,7 @@ export function PhotosStep({
 
           {data.images.length === 0 && (
             <View className="items-center py-12">
-              <ImageIcon size={48} color="#d1d5db" />
+              <ImageIcon size={48} color={COLORS.light.border} />
               <Text className="text-notion-warm-gray-500 mt-4 text-center">
                 No photos yet. Add some photos to showcase your item.
               </Text>
@@ -352,7 +353,7 @@ export function PhotosStep({
         </View>
       </ScrollView>
 
-      <View className="px-6 py-4 border-t border-gray-200 bg-white">
+      <View className="px-6 py-4 border-t border-border bg-white">
         <View className="flex-row space-x-3">
           <Button variant="outline" onPress={onPrev} className="flex-1">
             Back

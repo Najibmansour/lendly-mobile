@@ -6,6 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "../../components/ui/button";
 import { useAuth } from "../../hooks/useAuth";
 import { useLatestTosAgreement } from "../../hooks/useTos";
+import { COLORS } from "../../theme/tokens";
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuth();
@@ -18,7 +19,7 @@ export default function ProfileScreen() {
     <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         <View className="items-center mb-8">
-          <View className="h-24 w-24 rounded-full bg-notion-warm-white items-center justify-center mb-4 overflow-hidden border border-black/10">
+          <View className="h-24 w-24 rounded-full bg-notion-warm-white items-center justify-center mb-4 overflow-hidden border border-border">
             {user.avatarUrl ? (
               <ExpoImage
                 source={{ uri: user.avatarUrl }}
@@ -28,7 +29,7 @@ export default function ProfileScreen() {
               <User
                 size={40}
                 className="text-notion-warm-gray-500"
-                color="#615d59"
+                color={COLORS.light.notion.warmGray500}
               />
             )}
           </View>
@@ -40,7 +41,7 @@ export default function ProfileScreen() {
 
         <View className="space-y-4">
           <Link href="/profile/edit" asChild>
-            <TouchableOpacity className="flex-row items-center p-4 bg-white rounded-notion border border-black/10 shadow-card">
+            <TouchableOpacity className="flex-row items-center p-4 bg-white rounded-notion border border-border shadow-card">
               <Settings size={20} className="text-black/95 mr-4" color="#000" />
               <Text className="text-lg font-medium text-black/95">
                 Edit Profile
@@ -53,7 +54,7 @@ export default function ProfileScreen() {
                 Let's add a "My Listings" button.
             */}
           <Link href="/(tabs)/home?ownerId=me" asChild>
-            <TouchableOpacity className="flex-row items-center p-4 bg-white rounded-notion border border-black/10 shadow-card">
+            <TouchableOpacity className="flex-row items-center p-4 bg-white rounded-notion border border-border shadow-card">
               <List size={20} className="text-black/95 mr-4" color="#000" />
               <Text className="text-lg font-medium text-black/95">
                 My Listings
@@ -62,12 +63,12 @@ export default function ProfileScreen() {
           </Link>
         </View>
 
-        <View className="mt-6 p-4 bg-notion-warm-white rounded-notion border border-black/10">
+        <View className="mt-6 p-4 bg-notion-warm-white rounded-notion border border-border">
           <View className="flex-row items-center mb-2">
             <FileText
               size={18}
               className="text-black/80 mr-2"
-              color="#615d59"
+              color={COLORS.light.notion.warmGray500}
             />
             <Text className="text-lg font-medium text-black/95">
               Legal & Policies
@@ -93,7 +94,7 @@ export default function ProfileScreen() {
 
         <View className="mt-4 space-y-2">
           <TouchableOpacity
-            className="flex-row items-center p-4 bg-white rounded-notion border border-black/10"
+            className="flex-row items-center p-4 bg-white rounded-notion border border-border"
             onPress={() => router.push("/legal/privacy" as any)}
           >
             <Text className="text-lg font-medium text-black/95">
@@ -101,7 +102,7 @@ export default function ProfileScreen() {
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            className="flex-row items-center p-4 bg-white rounded-notion border border-black/10"
+            className="flex-row items-center p-4 bg-white rounded-notion border border-border"
             onPress={() => router.push("/legal/terms" as any)}
           >
             <Text className="text-lg font-medium text-black/95">
@@ -109,7 +110,7 @@ export default function ProfileScreen() {
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            className="flex-row items-center p-4 bg-white rounded-notion border border-black/10"
+            className="flex-row items-center p-4 bg-white rounded-notion border border-border"
             onPress={() => router.push("/legal/retention" as any)}
           >
             <Text className="text-lg font-medium text-black/95">
@@ -117,7 +118,7 @@ export default function ProfileScreen() {
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            className="flex-row items-center p-4 bg-white rounded-notion border border-black/10"
+            className="flex-row items-center p-4 bg-white rounded-notion border border-border"
             onPress={() => router.push("/profile/my-data" as any)}
           >
             <Text className="text-lg font-medium text-black/95">My Data</Text>

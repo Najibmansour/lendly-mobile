@@ -1,6 +1,7 @@
 import { formatPostedTime } from "@/src/lib/listing-utils";
 import { Calendar, Clock, Tag } from "lucide-react-native";
 import { Text, View } from "react-native";
+import { COLORS } from "../../theme/tokens";
 
 interface QuickInfoGridProps {
   category?: string;
@@ -44,7 +45,7 @@ export function QuickInfoGrid({
   }
 
   return (
-    <View className="bg-white rounded-2xl border border-black/10 p-4 mb-6">
+    <View className="bg-white rounded-2xl border border-border p-4 mb-6">
       <View className="flex-row flex-wrap">
         {items.map((item, index) => {
           const Icon = item.icon;
@@ -58,7 +59,7 @@ export function QuickInfoGrid({
               <View className="flex-row items-start">
                 <Icon
                   size={16}
-                  color="#615d59"
+                  color={COLORS.light.notion.warmGray500}
                   className="mr-2 mt-0.5"
                   strokeWidth={2}
                 />

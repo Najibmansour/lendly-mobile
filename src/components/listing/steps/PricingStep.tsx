@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { ScrollView, Switch, Text, View } from "react-native";
 import * as z from "zod";
+import { COLORS } from "../../../theme/tokens";
 import { ListingFormData } from "../../../types/listing";
 import { Button } from "../../ui/button";
 import { Input } from "../../ui/input";
@@ -119,7 +120,7 @@ export function PricingStep({
     <View className="flex-1">
       <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
         <View className="py-6 space-y-6">
-          <View className="rounded-[28px] border border-purple-100 bg-[#fbf8ff] p-5 space-y-4">
+          <View className="rounded-2xl border border-border bg-notion-warm-white p-5 space-y-4">
             <Text className="text-lg font-semibold text-black/95">
               Set your rental prices
             </Text>
@@ -129,7 +130,7 @@ export function PricingStep({
             </Text>
           </View>
 
-          <View className="rounded-[28px] border border-purple-100 bg-[#fbf8ff] p-5">
+          <View className="rounded-2xl border border-border bg-notion-warm-white p-5">
             <View className="flex-row items-center justify-between mb-4">
               <View>
                 <Text className="text-base font-medium text-black/95">
@@ -142,7 +143,10 @@ export function PricingStep({
               <Switch
                 value={hourlyEnabled}
                 onValueChange={(value) => togglePricing("hourly", value)}
-                trackColor={{ false: "#d1d5db", true: "#7c3aed" }}
+                trackColor={{
+                  false: COLORS.light.border,
+                  true: COLORS.light.notion.purple,
+                }}
                 thumbColor={hourlyEnabled ? "#ffffff" : "#f3f4f6"}
               />
             </View>
@@ -167,7 +171,7 @@ export function PricingStep({
             )}
           </View>
 
-          <View className="rounded-[28px] border border-purple-100 bg-[#fbf8ff] p-5">
+          <View className="rounded-2xl border border-border bg-notion-warm-white p-5">
             <View className="flex-row items-center justify-between mb-4">
               <View>
                 <Text className="text-base font-medium text-black/95">
@@ -180,7 +184,10 @@ export function PricingStep({
               <Switch
                 value={dailyEnabled}
                 onValueChange={(value) => togglePricing("daily", value)}
-                trackColor={{ false: "#d1d5db", true: "#7c3aed" }}
+                trackColor={{
+                  false: COLORS.light.border,
+                  true: COLORS.light.notion.purple,
+                }}
                 thumbColor={dailyEnabled ? "#ffffff" : "#f3f4f6"}
               />
             </View>
@@ -205,7 +212,7 @@ export function PricingStep({
             )}
           </View>
 
-          <View className="rounded-[28px] border border-purple-100 bg-[#fbf8ff] p-5">
+          <View className="rounded-2xl border border-border bg-notion-warm-white p-5">
             <View className="flex-row items-center justify-between mb-4">
               <View>
                 <Text className="text-base font-medium text-black/95">
@@ -218,7 +225,10 @@ export function PricingStep({
               <Switch
                 value={weeklyEnabled}
                 onValueChange={(value) => togglePricing("weekly", value)}
-                trackColor={{ false: "#d1d5db", true: "#7c3aed" }}
+                trackColor={{
+                  false: COLORS.light.border,
+                  true: COLORS.light.notion.purple,
+                }}
                 thumbColor={weeklyEnabled ? "#ffffff" : "#f3f4f6"}
               />
             </View>
@@ -250,7 +260,7 @@ export function PricingStep({
         </View>
       </ScrollView>
 
-      <View className="px-6 py-4 border-t border-gray-200 bg-white">
+      <View className="px-6 py-4 border-t border-border bg-white">
         <View className="flex-row space-x-3">
           <Button variant="outline" onPress={onPrev} className="flex-1">
             Back

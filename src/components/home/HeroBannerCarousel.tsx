@@ -1,11 +1,7 @@
 import { useRouter } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
-import {
-    ImageBackground,
-    Text,
-    TouchableOpacity,
-    View
-} from "react-native";
+import { ImageBackground, Text, TouchableOpacity, View } from "react-native";
+import { COLORS } from "../../theme/tokens";
 import { Banner } from "../../types/api";
 
 interface HeroBannerCarouselProps {
@@ -71,7 +67,11 @@ export function HeroBannerCarousel({ banners }: HeroBannerCarouselProps) {
               <Text className="text-primary font-semibold">
                 {banner.ctaLabel}
               </Text>
-              <ChevronRight size={16} color="#7c3aed" className="ml-1" />
+              <ChevronRight
+                size={16}
+                color={COLORS.light.notion.purple}
+                className="ml-1"
+              />
             </View>
           </View>
         )}

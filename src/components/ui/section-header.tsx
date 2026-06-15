@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react-native";
 import { Text, TouchableOpacity, View } from "react-native";
+import { COLORS } from "../../theme/tokens";
 
 interface SectionHeaderProps {
   title: string;
@@ -19,7 +20,9 @@ export function SectionHeader({
       <View className="flex-1">
         <Text className="text-lg font-semibold text-black/95">{title}</Text>
         {subtitle && (
-          <Text className="text-sm text-neutral-500 mt-0.5">{subtitle}</Text>
+          <Text className="text-sm text-notion-warm-gray-500 mt-0.5">
+            {subtitle}
+          </Text>
         )}
       </View>
       {onActionPress && (
@@ -31,7 +34,11 @@ export function SectionHeader({
           <Text className="text-sm font-medium text-primary">
             {actionLabel}
           </Text>
-          <ChevronRight size={16} color="#7c3aed" className="ml-1" />
+          <ChevronRight
+            size={16}
+            color={COLORS.light.notion.purple}
+            className="ml-1"
+          />
         </TouchableOpacity>
       )}
     </View>

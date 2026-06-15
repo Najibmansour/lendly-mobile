@@ -32,6 +32,7 @@ import {
   getBookingPeriodEndInstant,
   isRentalPeriodEnded,
 } from "../../lib/booking";
+import { COLORS } from "../../theme/tokens";
 import { Booking } from "../../types/api";
 
 const ISSUE_CATEGORIES = [
@@ -265,7 +266,7 @@ export default function BookingDetailsScreen() {
   if (isLoading || !booking) {
     return (
       <View className="flex-1 justify-center items-center bg-white">
-        <ActivityIndicator size="large" color="#7c3aed" />
+        <ActivityIndicator size="large" color={COLORS.light.primary} />
       </View>
     );
   }
@@ -288,14 +289,14 @@ export default function BookingDetailsScreen() {
             >
               {getStatusLabel(booking.status)}
             </Badge>
-            <View className="flex-row justify-between py-2 border-b border-black/10">
+            <View className="flex-row justify-between py-2 border-b border-border">
               <Text className="text-notion-warm-gray-500">Dates</Text>
               <Text className="text-black/95">
                 {formatBookingDate(booking.startAt, "MMM d")} -{" "}
                 {formatBookingDate(booking.endAt, "MMM d, yyyy")}
               </Text>
             </View>
-            <View className="flex-row justify-between py-2 border-b border-black/10">
+            <View className="flex-row justify-between py-2 border-b border-border">
               <Text className="text-notion-warm-gray-500">Total Price</Text>
               <Text className="font-bold text-black/95">
                 ${booking.subtotal}
@@ -357,7 +358,7 @@ export default function BookingDetailsScreen() {
                 transfer, etc.). This app does not process card payments.
               </Text>
               {booking.paymentStatus ? (
-                <View className="flex-row justify-between pt-2 border-t border-black/10 mt-1">
+                <View className="flex-row justify-between pt-2 border-t border-border mt-1">
                   <Text className="text-notion-warm-gray-500">
                     Recorded status
                   </Text>
@@ -393,9 +394,9 @@ export default function BookingDetailsScreen() {
                 During the rental
               </Text>
               <Text className="text-sm text-notion-warm-gray-600 leading-5">
-                • Agree pickup and return time and place with the other party.
-                {"\n"}• Inspect the item together when you meet.{"\n"}• Settle
-                payment offline before or at handoff, as you arrange.{"\n"}•
+                - Agree pickup and return time and place with the other party.
+                {"\n"}- Inspect the item together when you meet.{"\n"}- Settle
+                payment offline before or at handoff, as you arrange.{"\n"}-
                 After the rental period ends, both sides must confirm below to
                 close the booking.
               </Text>
@@ -415,7 +416,7 @@ export default function BookingDetailsScreen() {
               </Text>
 
               <View className="space-y-2">
-                <View className="flex-row justify-between items-center py-2 border-b border-black/10">
+                <View className="flex-row justify-between items-center py-2 border-b border-border">
                   <Text className="text-notion-warm-gray-600">
                     Renter confirmed
                   </Text>
@@ -436,7 +437,7 @@ export default function BookingDetailsScreen() {
                       : "Pending"}
                   </Text>
                 </View>
-                <View className="flex-row justify-between items-center py-2 border-b border-black/10">
+                <View className="flex-row justify-between items-center py-2 border-b border-border">
                   <Text className="text-notion-warm-gray-600">
                     Host confirmed
                   </Text>
@@ -519,7 +520,7 @@ export default function BookingDetailsScreen() {
                 </Button>
               </View>
               {issuesLoading ? (
-                <ActivityIndicator color="#7c3aed" />
+                <ActivityIndicator color={COLORS.light.primary} />
               ) : issuesError ? (
                 <View className="space-y-2">
                   <Text className="text-sm text-destructive">
@@ -538,7 +539,7 @@ export default function BookingDetailsScreen() {
                   {issues.map((issue) => (
                     <View
                       key={issue.id}
-                      className="rounded-lg border border-black/10 p-3 bg-notion-warm-white"
+                      className="rounded-lg border border-border p-3 bg-notion-warm-white"
                     >
                       <View className="flex-row justify-between mb-1">
                         <Text className="text-xs font-semibold text-notion-purple uppercase">
@@ -627,7 +628,7 @@ export default function BookingDetailsScreen() {
                   className={`px-3 py-2 rounded-full border ${
                     issueCategory === cat
                       ? "border-notion-purple bg-notion-purple/10"
-                      : "border-black/15 bg-white"
+                      : "border-border bg-white"
                   }`}
                 >
                   <Text
@@ -702,7 +703,7 @@ export default function BookingDetailsScreen() {
                   className={`px-3 py-2 rounded-full border ${
                     paymentStatus === status
                       ? "border-notion-purple bg-notion-purple/10"
-                      : "border-black/15 bg-white"
+                      : "border-border bg-white"
                   }`}
                 >
                   <Text

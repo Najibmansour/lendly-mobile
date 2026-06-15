@@ -7,7 +7,7 @@ const Card = React.forwardRef<View, ViewProps>(
     <View
       ref={ref}
       className={cn(
-        "rounded-notion border border-black/10 bg-white shadow-card",
+        "rounded-notion border border-border bg-white shadow-card",
         className,
       )}
       {...props}
@@ -79,4 +79,3 @@ export {
   CardHeader,
   CardTitle
 };
-

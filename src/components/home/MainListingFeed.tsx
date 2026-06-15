@@ -1,6 +1,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { ActivityIndicator, FlatList, Text, View } from "react-native";
 import { getListings } from "../../api/listings";
+import { COLORS } from "../../theme/tokens";
 import { Listing } from "../../types/api";
 import { ListingCard } from "../domain/ListingCard";
 
@@ -75,7 +76,7 @@ export function MainListingFeed({
   if (isLoading && listings.length === 0) {
     return (
       <View className="flex-1 justify-center items-center py-8">
-        <ActivityIndicator size="large" color="#7c3aed" />
+        <ActivityIndicator size="large" color={COLORS.light.primary} />
       </View>
     );
   }
@@ -86,7 +87,7 @@ export function MainListingFeed({
         <Text className="text-center text-red-500 mb-4">
           Error loading listings
         </Text>
-        <Text className="text-center text-neutral-600 text-sm">
+        <Text className="text-center text-notion-warm-gray-500 text-sm">
           {error instanceof Error ? error.message : "Unknown error"}
         </Text>
       </View>
@@ -96,7 +97,9 @@ export function MainListingFeed({
   if (listings.length === 0) {
     return (
       <View className="flex-1 justify-center items-center py-8">
-        <Text className="text-neutral-600">No more listings available</Text>
+        <Text className="text-notion-warm-gray-500">
+          No more listings available
+        </Text>
       </View>
     );
   }
@@ -104,27 +107,33 @@ export function MainListingFeed({
   return (
     <FlatList
       data={listings}
-      renderItem={({ item }) => (
-        <View className="w-1/2">
+      renderItem={({ item, index }) => (
+        <View
+          className="w-1/2 mb-4"
+          style={{
+            paddingLeft: index % 2 === 0 ? 16 : 6,
+            paddingRight: index % 2 === 0 ? 6 : 16,
+          }}
+        >
           <ListingCard listing={item} />
         </View>
       )}
       keyExtractor={(item) => item.id}
       numColumns={2}
       scrollEnabled={false}
-      columnWrapperStyle={{ gap: 4 }}
-      contentContainerStyle={{ paddingHorizontal: 4, paddingTop: 8 }}
+      columnWrapperStyle={{ justifyContent: "space-between" }}
+      contentContainerStyle={{ paddingTop: 8 }}
       onEndReached={handleLoadMore}
       onEndReachedThreshold={0.5}
       ListFooterComponent={
         isFetchingNextPage ? (
           <View className="py-6 items-center justify-center w-full">
-            <ActivityIndicator size="small" color="#7c3aed" />
+            <ActivityIndicator size="small" color={COLORS.light.primary} />
           </View>
         ) : !hasNextPage && listings.length > 0 ? (
           <View className="py-6 items-center justify-center w-full">
-            <Text className="text-neutral-500 text-sm">
-              You've reached the end
+            <Text className="text-notion-warm-gray-500 text-sm">
+              You have reached the end
             </Text>
           </View>
         ) : null
